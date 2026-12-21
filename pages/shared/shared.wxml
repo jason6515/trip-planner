@@ -1,0 +1,143 @@
+<view class="page" wx:if="{{loading}}">
+    <view class="state-box">
+        <view class="spinner"></view>
+        <text class="state-text">正在打开分享的行程…</text>
+    </view>
+</view>
+
+<view class="page" wx:elif="{{loadError}}">
+    <view class="state-box">
+        <text class="state-title">这份分享打不开</text>
+        <text class="state-desc">{{loadError}}</text>
+        <view class="btn-ghost state-btn" bindtap="goDiscover">去发现页看看</view>
+    </view>
+</view>
+
+<view class="page" wx:else>
+    <view class="banner">
+        <view class="author">
+            <image class="au-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill"></image>
+            <view class="au-initial" wx:else>{{initial}}</view>
+            <view class="au-main">
+                <text class="au-name">{{authorName}}</text>
+                <text class="au-sub">公开分享的行程 · {{checkinCount}} 条实地打卡</text>
+            </view>
+            <text class="au-tag">公开</text>
+        </view>
+        <text class="b-title">{{title}}</text>
+        <text class="b-summary" wx:if="{{summary}}">{{summary}}</text>
+        <text class="b-meta">{{metaText}}</text>
+        <view class="badges" wx:if="{{highlights.length}}">
+            <text class="badge" wx:for="{{highlights}}" wx:key="*this">{{item}}</text>
+        </view>
+    </view>
+
+    <view class="tabs">
+        <view
+            class="tab {{dayIndex === index ? 'on' : ''}}"
+            wx:for="{{dayTabs}}"
+            wx:key="label"
+            data-index="{{index}}"
+            hover-class="tap-on"
+            hover-stay-time="60"
+            bindtap="onTabTap"
+        >
+            <text class="tab-t">{{item.label}}</text>
+            <text class="tab-d" wx:if="{{item.sub}}">{{item.sub}}</text>
+        </view>
+    </view>
+
+    <view class="map-card" wx:if="{{hasMap}}">
+        <map
+            class="map"
+            latitude="{{mapCenter.latitude}}"
+            longitude="{{mapCenter.longitude}}"
+            scale="{{mapScale}}"
+            markers="{{markers}}"
+            polyline="{{polyline}}"
+            show-location="{{false}}"
+            enable-rotate="{{false}}"
+            enable-overlooking="{{false}}"
+        ></map>
+        <view class="map-hud">
+            <text class="hud-day">DAY {{dayIndex + 1}}</text>
+            <text class="hud-city">{{curDay.city}}</text>
+        </view>
+    </view>
+
+    <view class="day-head">
+        <text class="day-kicker">DAY {{dayIndex + 1}}{{curDay.date ? ' · ' + curDay.date : ''}}{{curDay.city ? ' · ' + curDay.city : ''}}</text>
+        <text class="day-title">{{curDay.title}}</text>
+        <text class="day-sub">{{curDay.sub}}</text>
+    </view>
+
+    <view class="timeline">
+        <view class="poi {{item.cls}}" wx:for="{{curPois}}" wx:for-index="pi" wx:key="no">
+            <view class="poi-time">{{item.time || '·'}}</view>
+            <view class="poi-rail"><view class="poi-dot"></view></view>
+            <view class="poi-card">
+                <view class="poi-top">
+                    <text class="tag">{{item.tagText}}</text>
+                    <text class="poi-name">{{item.name}}</text>
+                </view>
+                <text class="poi-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+                <view class="poi-meta">
+                    <text class="chip" wx:if="{{item.duration}}">{{item.duration}}</text>
+                    <text class="chip" wx:if="{{item.price}}">{{item.price}}</text>
+                    <view class="nav-btn" wx:if="{{item.valid}}" data-index="{{index}}" catchtap="onNavigate">
+                        <text class="nav-ico">→</text>
+                        <text>导航</text>
+                    </view>
+                </view>
+
+                <view class="checkin" wx:if="{{item.checkin}}">
+                    <view class="ck-head">
+                        <text class="ck-k">实地打卡</text>
+                        <text class="ck-stars">{{item.checkin.starText}}</text>
+                    </view>
+                    <view class="ck-media" wx:if="{{item.checkin.media.length}}">
+                        <view
+                            class="ck-m"
+                            wx:for="{{item.checkin.media}}"
+                            wx:for-item="m"
+                            wx:for-index="mi"
+                            wx:key="path"
+                            data-poi="{{pi}}"
+                            data-index="{{mi}}"
+                            hover-class="tap-on"
+                            hover-stay-time="60"
+                            bindtap="onMediaTap"
+                        >
+                            <image class="ck-img" wx:if="{{m.type !== 'video'}}" src="{{m.url}}" mode="aspectFill"></image>
+                            <view class="ck-v" wx:else>
+                                <text class="ck-play">▶</text>
+                                <text class="ck-vt">视频</text>
+                            </view>
+                        </view>
+                    </view>
+                    <view class="ck-block" wx:if="{{item.checkin.comment}}">
+                        <text class="ck-label">我的评价</text>
+                        <text class="ck-text">{{item.checkin.comment}}</text>
+                    </view>
+                    <view class="ck-block" wx:if="{{item.checkin.notes}}">
+                        <text class="ck-label">注意事项</text>
+                        <text class="ck-text">{{item.checkin.notes}}</text>
+                    </view>
+                    <view class="ck-block" wx:if="{{item.checkin.pitfalls}}">
+                        <text class="ck-label">避坑提醒</text>
+                        <text class="ck-text ck-warn">{{item.checkin.pitfalls}}</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <text class="foot-note">路线与打卡来自分享者，出发前请自行核实开放时间与交通。</text>
+    <text class="share-hint" wx:if="{{shareHint}}">{{shareHint}}</text>
+    <view class="save-space"></view>
+
+    <view class="savebar">
+        <view class="save-btn ghost" hover-class="tap-on" hover-stay-time="60" bindtap="onForwardHint">转发给朋友</view>
+        <view class="save-btn {{saving ? 'is-busy' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onSaveMine">{{saving ? '保存中…' : '存为我的行程'}}</view>
+    </view>
+</view>

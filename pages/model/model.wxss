@@ -1,0 +1,350 @@
+.page {
+    min-height: 100vh;
+    background: var(--bg);
+}
+
+.head {
+    padding: 40rpx 32rpx 34rpx;
+    border-bottom: 1rpx solid var(--line);
+    background: var(--card);
+}
+
+.h-kicker {
+    display: block;
+    font-size: 21rpx;
+    font-weight: 700;
+    letter-spacing: 2rpx;
+    color: var(--accent);
+}
+
+.h-title {
+    display: block;
+    margin-top: 10rpx;
+    font-size: 44rpx;
+    font-weight: 700;
+    letter-spacing: 1rpx;
+    color: var(--ink);
+}
+
+.h-desc {
+    display: block;
+    margin-top: 14rpx;
+    font-size: 25rpx;
+    line-height: 1.65;
+    color: var(--ink-3);
+}
+
+.cur {
+    display: flex;
+    align-items: center;
+    margin-top: 28rpx;
+    padding: 18rpx 22rpx;
+    border-radius: var(--r-md);
+    background: var(--brand-soft);
+}
+
+.cur-k {
+    font-size: 23rpx;
+    color: var(--ink-3);
+}
+
+.cur-v {
+    margin-left: 16rpx;
+    font-size: 27rpx;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+.cur-desc {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 23rpx;
+    color: var(--ink-3);
+}
+
+.body {
+    padding: 30rpx 32rpx 0;
+}
+
+.sec {
+    margin-bottom: 34rpx;
+}
+
+.sec-label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16rpx;
+    font-size: 22rpx;
+    font-weight: 700;
+    letter-spacing: 2rpx;
+    color: var(--muted);
+}
+
+.sec-label::before {
+    content: "";
+    width: 18rpx;
+    height: 3rpx;
+    margin-right: 12rpx;
+    border-radius: 3rpx;
+    background: var(--accent);
+}
+
+.sec-note {
+    display: block;
+    margin-top: 14rpx;
+    font-size: 22rpx;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.card {
+    background: var(--card);
+    border: 1rpx solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-1);
+}
+
+/* ---------- 来源 ---------- */
+.sources {
+    overflow: hidden;
+}
+
+.src {
+    display: flex;
+    align-items: flex-start;
+    padding: 26rpx 24rpx;
+    border-bottom: 1rpx solid var(--line);
+}
+
+.src:last-child {
+    border-bottom: none;
+}
+
+.src.on {
+    background: #f4f8f9;
+}
+
+.src-radio {
+    flex: none;
+    width: 32rpx;
+    height: 32rpx;
+    margin-top: 6rpx;
+    border: 2rpx solid #b7c4c9;
+    border-radius: 50%;
+}
+
+.src.on .src-radio {
+    border: 9rpx solid var(--brand);
+    background: var(--card);
+}
+
+.src-main {
+    flex: 1;
+    min-width: 0;
+    margin-left: 20rpx;
+}
+
+.src-t {
+    display: block;
+    font-size: 28rpx;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.src-d {
+    display: block;
+    margin-top: 8rpx;
+    font-size: 23rpx;
+    line-height: 1.6;
+    color: var(--ink-3);
+}
+
+.src-tag {
+    flex: none;
+    margin-left: 12rpx;
+    padding: 4rpx 12rpx;
+    border-radius: 20rpx;
+    font-size: 20rpx;
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+
+/* ---------- 配置表单 ---------- */
+.form {
+    padding: 8rpx 24rpx 24rpx;
+}
+
+.ff {
+    padding: 22rpx 0;
+    border-bottom: 1rpx solid var(--line);
+}
+
+.ff-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ff-k {
+    display: block;
+    margin-bottom: 12rpx;
+    font-size: 24rpx;
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+.ff-toggle {
+    margin-bottom: 12rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 20rpx;
+    font-size: 21rpx;
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.ff-i {
+    width: 100%;
+    height: 76rpx;
+    padding: 0 18rpx;
+    border-radius: var(--r-sm);
+    background: #f4f6f3;
+    font-size: 26rpx;
+    color: var(--ink);
+}
+
+.ff-ph {
+    color: var(--muted-2);
+    font-size: 24rpx;
+}
+
+.ff-h {
+    display: block;
+    margin-top: 10rpx;
+    font-size: 21rpx;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.ff-e {
+    display: block;
+    margin-top: 10rpx;
+    font-size: 21rpx;
+    color: var(--accent);
+}
+
+.test {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 80rpx;
+    margin-top: 22rpx;
+    border-radius: var(--r-md);
+    font-size: 26rpx;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--brand);
+}
+
+.test.is-busy {
+    opacity: 0.65;
+}
+
+.tr {
+    display: block;
+    margin-top: 16rpx;
+    font-size: 22rpx;
+    line-height: 1.6;
+    color: var(--accent);
+}
+
+.tr.ok {
+    color: var(--brand);
+}
+
+.notice {
+    margin-top: 20rpx;
+    padding: 24rpx;
+}
+
+.nt-t {
+    display: block;
+    font-size: 26rpx;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.nt-p {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 22rpx;
+    line-height: 1.7;
+    color: var(--ink-3);
+}
+
+/* ---------- 模板风格 ---------- */
+.styles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14rpx;
+    padding: 20rpx;
+}
+
+.st {
+    width: calc((100% - 28rpx) / 3);
+    padding: 18rpx 12rpx;
+    border: 1rpx solid var(--line);
+    border-radius: var(--r-md);
+    text-align: center;
+}
+
+.st.on {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.st-name {
+    display: block;
+    font-size: 26rpx;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.st-note {
+    display: block;
+    margin-top: 8rpx;
+    font-size: 20rpx;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* ---------- 说明 ---------- */
+.boundary {
+    padding: 26rpx 24rpx;
+}
+
+.bd-t {
+    display: block;
+    font-size: 26rpx;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.bd-p {
+    display: block;
+    margin-top: 14rpx;
+    font-size: 22rpx;
+    line-height: 1.75;
+    color: var(--ink-3);
+}
+
+.reset {
+    margin: 28rpx 0 0;
+    text-align: center;
+    font-size: 24rpx;
+    color: var(--ink-3);
+    text-decoration: underline;
+}
+
+.safe-bottom {
+    height: 80rpx;
+}

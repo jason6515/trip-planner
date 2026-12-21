@@ -1,0 +1,82 @@
+<view class="page">
+    <view class="p-head">
+        <text class="p-kicker">新建行程的初值</text>
+        <text class="p-title">出行偏好</text>
+        <text class="p-desc">这里只是「新建行程时」的初值。生成前在首页还可以临时改，不会互相覆盖。</text>
+    </view>
+
+    <view class="card block">
+        <view class="block-head">
+            <text class="block-title">交通方式</text>
+            <text class="block-note {{savedTip ? 'is-on' : ''}}">{{savedTip ? '已记住 ✓' : '自动带上'}}</text>
+        </view>
+        <view class="chips">
+            <view
+                class="chip {{transport === item ? 'is-on' : ''}}"
+                wx:for="{{transports}}"
+                wx:key="*this"
+                data-value="{{item}}"
+                hover-class="tap-on"
+                hover-stay-time="60"
+                bindtap="onTransportTap"
+            >{{item}}</view>
+        </view>
+        <text class="block-foot">影响每天的移动方式与耗时估算，例如自驾会多留路上时间。</text>
+    </view>
+
+    <view class="card block">
+        <view class="block-head">
+            <text class="block-title">预算档位</text>
+        </view>
+        <view class="chips">
+            <view
+                class="chip {{budgetLevel === item ? 'is-on' : ''}}"
+                wx:for="{{budgets}}"
+                wx:key="*this"
+                data-value="{{item}}"
+                hover-class="tap-on"
+                hover-stay-time="60"
+                bindtap="onBudgetTap"
+            >{{item}}</view>
+        </view>
+        <text class="block-foot">只影响住宿与餐饮的推荐档次，人均预算仍按你的实际人数估算。</text>
+    </view>
+
+    <view class="card block">
+        <view class="block-head">
+            <text class="block-title">偏好标签</text>
+            <text class="block-note">{{tags.length}} / 4</text>
+        </view>
+        <view class="chips">
+            <view
+                class="chip {{item.on ? 'is-on' : ''}}"
+                wx:for="{{tagOptions}}"
+                wx:key="name"
+                data-value="{{item.name}}"
+                hover-class="tap-on"
+                hover-stay-time="60"
+                bindtap="onTagTap"
+            >
+                <text class="chip-tick" wx:if="{{item.on}}">✓</text>
+                <text>{{item.name}}</text>
+            </view>
+        </view>
+        <text class="block-foot">最多 4 个。选得多不代表每天都能塞满，系统会按天数和路程取舍。</text>
+    </view>
+
+    <view class="reset" hover-class="tap-on" hover-stay-time="60" bindtap="onReset">恢复默认偏好</view>
+    <view class="safe-bottom"></view>
+</view>
+
+<view class="sheet-mask" wx:if="{{sheet}}" catchtap="closeSheet">
+    <view class="sheet-panel" catchtap="noop">
+        <view class="sheet-grab"></view>
+        <text class="sheet-kicker" wx:if="{{sheet.kicker}}">{{sheet.kicker}}</text>
+        <text class="sheet-title">{{sheet.title}}</text>
+        <text class="sheet-lead" wx:if="{{sheet.lead}}">{{sheet.lead}}</text>
+        <view class="sheet-actions">
+            <view class="sheet-btn" wx:if="{{sheet.cancelText}}" hover-class="tap-on" hover-stay-time="60" bindtap="closeSheet">{{sheet.cancelText}}</view>
+            <view class="sheet-btn is-primary {{sheet.tone === 'warn' ? 'is-warn' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onSheetConfirm">{{sheet.confirmText}}</view>
+        </view>
+    </view>
+</view>

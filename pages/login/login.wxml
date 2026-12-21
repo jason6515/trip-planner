@@ -1,0 +1,192 @@
+<view class="page login-page">
+    <view class="hero">
+        <view class="mark">
+            <text class="mark-ico">旅</text>
+        </view>
+        <text class="brand">行程规划</text>
+        <text class="slogan">{{heroSlogan}}</text>
+        <text class="desc">{{heroDesc}}</text>
+    </view>
+
+    <view class="card panel">
+        <view class="view-back" wx:if="{{ui.back}}" hover-class="tap-on" hover-stay-time="60" bindtap="onBack">‹ 返回</view>
+
+        <view class="tabs" wx:if="{{ui.tabs}}">
+            <view class="tab {{view === 'password' ? 'is-on' : ''}}" hover-class="tap-on" hover-stay-time="60" data-view="password" bindtap="onTab">密码登录</view>
+            <view class="tab {{view === 'quick' ? 'is-on' : ''}}" hover-class="tap-on" hover-stay-time="60" data-view="quick" bindtap="onTab">验证码快速登录</view>
+        </view>
+
+        <view class="panel-head">
+            <text class="panel-title">{{ui.title}}</text>
+            <text class="panel-tag">{{ui.tag}}</text>
+        </view>
+        <text class="panel-desc">{{ui.desc}}</text>
+
+        <view class="sec-note" wx:if="{{ui.noPassword}}">
+            <text class="sn-t">当前账号还没有登录密码</text>
+            <text class="sn-d">账号 {{email}} 是用邮箱验证码快速登录的。设置密码不需要旧密码：点下面按钮收一封验证码，设好之后就能用「邮箱 + 密码」直接登录，行程和额度都不变。</text>
+        </view>
+
+        <view class="input-wrap" wx:if="{{ui.email}}">
+            <text class="input-ico">@</text>
+            <input
+                class="input"
+                type="text"
+                value="{{email}}"
+                disabled="{{ui.emailReadonly}}"
+                placeholder="你的邮箱"
+                placeholder-class="input-ph"
+                confirm-type="next"
+                bindinput="onEmailInput"
+            />
+        </view>
+
+        <view class="input-wrap" wx:if="{{ui.password}}">
+            <text class="input-ico">◇</text>
+            <input
+                class="input"
+                type="text"
+                password="{{!showPassword}}"
+                value="{{password}}"
+                placeholder="登录密码（8–32 位）"
+                placeholder-class="input-ph"
+                confirm-type="done"
+                bindinput="onPasswordInput"
+                bindconfirm="submit"
+            />
+            <text class="input-eye" catchtap="togglePassword">{{showPassword ? '隐藏' : '显示'}}</text>
+        </view>
+
+        <view class="input-wrap" wx:if="{{ui.oldPassword}}">
+            <text class="input-ico">◇</text>
+            <input
+                class="input"
+                type="text"
+                password="{{!showPassword}}"
+                value="{{oldPassword}}"
+                placeholder="当前密码"
+                placeholder-class="input-ph"
+                confirm-type="next"
+                bindinput="onOldPasswordInput"
+            />
+            <text class="input-eye" catchtap="togglePassword">{{showPassword ? '隐藏' : '显示'}}</text>
+        </view>
+
+        <view class="code-row" wx:if="{{ui.code}}">
+            <view class="input-wrap is-grow">
+                <text class="input-ico">#</text>
+                <input
+                    class="input"
+                    type="number"
+                    maxlength="6"
+                    value="{{code}}"
+                    placeholder="邮箱里的 6 位验证码"
+                    placeholder-class="input-ph"
+                    confirm-type="next"
+                    bindinput="onCodeInput"
+                />
+            </view>
+            <view
+                class="code-btn {{sending || countdown > 0 ? 'is-disabled' : ''}}"
+                hover-class="tap-on"
+                hover-stay-time="60"
+                bindtap="sendCode"
+            >{{countdown > 0 ? countdown + ' 秒' : (sending ? '发送中' : '获取验证码')}}</view>
+        </view>
+
+        <view class="input-wrap" wx:if="{{ui.newPassword}}">
+            <text class="input-ico">◇</text>
+            <input
+                class="input"
+                type="text"
+                password="{{!showNewPassword}}"
+                value="{{newPassword}}"
+                placeholder="新密码：8–32 位，含字母和数字"
+                placeholder-class="input-ph"
+                confirm-type="next"
+                bindinput="onNewPasswordInput"
+            />
+            <text class="input-eye" catchtap="toggleNewPassword">{{showNewPassword ? '隐藏' : '显示'}}</text>
+        </view>
+
+        <view class="input-wrap" wx:if="{{ui.confirm}}">
+            <text class="input-ico">◇</text>
+            <input
+                class="input"
+                type="text"
+                password="{{!showNewPassword}}"
+                value="{{confirmPassword}}"
+                placeholder="再输一次新密码"
+                placeholder-class="input-ph"
+                confirm-type="done"
+                bindinput="onConfirmInput"
+                bindconfirm="submit"
+            />
+        </view>
+
+        <view class="links" wx:if="{{view === 'password'}}">
+            <text class="link" data-view="reset" hover-class="tap-on" hover-stay-time="60" bindtap="onLink">忘记密码 / 首次设置</text>
+            <text class="link-sep">·</text>
+            <text class="link" data-view="register" hover-class="tap-on" hover-stay-time="60" bindtap="onLink">注册密码账号</text>
+        </view>
+        <view class="links is-note" wx:if="{{view === 'quick'}}">
+            <text class="link-note">快速登录无需密码：临时换设备、或账号还没设密码时用最方便。</text>
+        </view>
+        <view class="links" wx:if="{{view === 'register'}}">
+            <text class="link" data-view="password" hover-class="tap-on" hover-stay-time="60" bindtap="onLink">已有账号，返回密码登录</text>
+        </view>
+        <view class="links" wx:if="{{view === 'reset'}}">
+            <text class="link" data-view="{{secure ? 'security' : 'password'}}" hover-class="tap-on" hover-stay-time="60" bindtap="onLink">返回{{secure ? '账号与密码' : '登录'}}</text>
+        </view>
+        <view class="links" wx:if="{{view === 'security'}}">
+            <text class="link" data-view="reset" hover-class="tap-on" hover-stay-time="60" bindtap="onLink">{{ui.noPassword ? '直接去设置密码' : '忘记旧密码？用邮箱验证码重设'}}</text>
+        </view>
+
+        <view class="agree" wx:if="{{ui.agree}}" hover-class="tap-on" hover-stay-time="60" bindtap="toggleAgree">
+            <view class="checkbox {{agreed ? 'is-on' : ''}}">
+                <text class="checkbox-tick" wx:if="{{agreed}}">✓</text>
+            </view>
+            <view class="agree-text">
+                <text>我已阅读并同意</text>
+                <text class="agree-link" data-doc="terms" catchtap="openDoc">《用户协议》</text>
+                <text>与</text>
+                <text class="agree-link" data-doc="privacy" catchtap="openDoc">《隐私保护》</text>
+                <text>，并了解</text>
+                <text class="agree-link" data-doc="disclaimer" catchtap="openDoc">《免责声明》</text>
+            </view>
+        </view>
+
+        <view class="btn-primary submit {{submitting ? 'is-disabled' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="submit">
+            {{submitting ? '处理中…' : ui.submitText}}
+        </view>
+
+        <text class="msg is-tip" wx:if="{{tip}}">{{tip}}</text>
+        <text class="msg is-error" wx:if="{{error}}">{{error}}</text>
+    </view>
+
+        <view class="why" wx:if="{{!secure}}">
+            <text class="why-title">为什么必须登录</text>
+            <view class="why-item">
+                <text class="why-dot"></text>
+                <text class="why-text">行程按账号存云端，换设备、重装都在；两种方式进入同一账号。</text>
+            </view>
+            <view class="why-item">
+                <text class="why-dot"></text>
+                <text class="why-text">生成次数按账号算，换设备不会多出，也不会被别人占掉。</text>
+            </view>
+            <view class="why-item">
+                <text class="why-dot"></text>
+                <text class="why-text">数据按账号隔离，别人看不到你的行程；密码由认证服务加密保存。</text>
+            </view>
+        </view>
+
+    <view class="legal" wx:if="{{!secure}}">
+        <text class="legal-link" data-doc="terms" hover-class="tap-on" hover-stay-time="60" bindtap="openDoc">用户协议</text>
+        <text class="legal-dot">·</text>
+        <text class="legal-link" data-doc="privacy" hover-class="tap-on" hover-stay-time="60" bindtap="openDoc">隐私保护</text>
+        <text class="legal-dot">·</text>
+        <text class="legal-link" data-doc="disclaimer" hover-class="tap-on" hover-stay-time="60" bindtap="openDoc">免责声明</text>
+    </view>
+    <text class="copyright">© {{year}} 行程规划</text>
+    <view class="safe-bottom"></view>
+</view>

@@ -1,0 +1,217 @@
+<view class="page" wx:if="{{loading}}">
+    <view class="state-box">
+        <view class="spinner"></view>
+        <text class="state-text">正在加载行程…</text>
+    </view>
+</view>
+
+<view class="page" wx:elif="{{loadError}}">
+    <view class="state-box">
+        <text class="state-title">行程打不开</text>
+        <text class="state-desc">{{loadError}}</text>
+        <view class="btn-ghost state-btn" bindtap="goHome">回到首页</view>
+    </view>
+</view>
+
+<view class="page" wx:else>
+    <view class="banner">
+        <view class="banner-top">
+            <text class="banner-kicker">{{form.days}} 天 · {{form.people}} 人{{form.transport ? ' · ' + form.transport : ''}}</text>
+            <view class="banner-tools">
+                <view class="edit-pill" hover-class="tap-on" hover-stay-time="60" bindtap="onPrivacyOpen">
+                    <text class="edit-ico">{{isPublic ? '●' : '○'}}</text>
+                    <text>{{isPublic ? '公开' : '私密'}}</text>
+                </view>
+                <view class="edit-pill" hover-class="tap-on" hover-stay-time="60" bindtap="onEdit">
+                    <text class="edit-ico">✎</text>
+                    <text>编辑</text>
+                </view>
+            </view>
+        </view>
+        <text class="banner-title">{{plan.title}}</text>
+        <text class="banner-sub">{{plan.summary}}</text>
+        <text class="banner-depart" wx:if="{{departText}}">出发 · {{departText}}</text>
+        <view class="badges">
+            <view class="badge">
+                <text class="badge-v">{{plan.dayCount}}</text>
+                <text class="badge-k">天行程</text>
+            </view>
+            <view class="badge">
+                <text class="badge-v">{{plan.poiCount}}</text>
+                <text class="badge-k">个打卡点</text>
+            </view>
+            <view class="badge badge-wide">
+                <text class="badge-v">{{plan.totalBudget}}</text>
+                <text class="badge-k">人均预算</text>
+            </view>
+        </view>
+        <view class="hls" wx:if="{{plan.highlights.length}}">
+            <view class="hl" wx:for="{{plan.highlights}}" wx:key="*this">{{item}}</view>
+        </view>
+        <view class="src-line">
+            <text class="src-tag">{{sourceText}}</text>
+            <text class="src-usage" wx:if="{{usageText}}">{{usageText}}</text>
+        </view>
+    </view>
+
+    <view class="tabs">
+        <view
+            class="tab {{dayIndex === index ? 'on' : ''}}"
+            wx:for="{{plan.days}}"
+            wx:key="label"
+            id="tab-{{index}}"
+            data-index="{{index}}"
+            bindtap="onTabTap"
+        >
+            <text class="tab-t">DAY {{index + 1}}</text>
+            <text class="tab-d" wx:if="{{item.date}}">{{item.date}}</text>
+        </view>
+    </view>
+
+    <view class="map-card" id="mapAnchor">
+        <map
+            wx:if="{{hasMap}}"
+            class="map"
+            latitude="{{mapCenter.latitude}}"
+            longitude="{{mapCenter.longitude}}"
+            scale="{{mapScale}}"
+            markers="{{markers}}"
+            polyline="{{polyline}}"
+            show-location="{{false}}"
+            enable-rotate="{{false}}"
+            enable-overlooking="{{false}}"
+            bindmarkertap="onMarkerTap"
+        ></map>
+        <view class="map-empty" wx:else>
+            <text class="map-empty-title">本日点位暂无坐标</text>
+            <text class="map-empty-desc">不影响下面按时间排列的路线</text>
+        </view>
+
+        <view class="map-hud">
+            <text class="hud-day">DAY {{dayIndex + 1}}</text>
+            <text class="hud-city">{{curDay.city}}</text>
+        </view>
+
+        <view class="map-legend" wx:if="{{mapSel < 0}}">
+            <view class="lg"><view class="lg-dot" style="background:#2f7f92"></view><text>景点</text></view>
+            <view class="lg"><view class="lg-dot" style="background:#b07a3a"></view><text>美食</text></view>
+            <view class="lg"><view class="lg-dot" style="background:#6b5b8a"></view><text>文化</text></view>
+            <view class="lg"><view class="lg-dot" style="background:#a4526b"></view><text>购物</text></view>
+            <text class="lg-tip">点标记导航</text>
+        </view>
+
+        <view class="map-pick" wx:if="{{mapSel > -1}}">
+            <view class="mp-main" catchtap="onPickDetail">
+                <text class="mp-name">{{mapSelPoi.name}}</text>
+                <text class="mp-sub">{{mapSelPoi.time ? mapSelPoi.time + ' · ' : ''}}{{mapSelPoi.tagText}} · 查看详情</text>
+            </view>
+            <view class="mp-nav" catchtap="onNavigatePick">
+                <text class="mp-nav-ico">→</text>
+                <text>导航</text>
+            </view>
+            <view class="mp-close" catchtap="onClosePick">×</view>
+        </view>
+    </view>
+
+    <view class="day-head">
+        <view class="dh-left">
+            <text class="day-kicker">DAY {{dayIndex + 1}}{{curDay.date ? ' · ' + curDay.date : ''}}{{curDay.city ? ' · ' + curDay.city : ''}}</text>
+            <text class="day-title">{{curDay.title}}</text>
+            <text class="day-sub">{{curDay.sub}}</text>
+            <view class="day-stats">
+                <text class="stat">{{curPois.length}} 个打卡点</text>
+                <text class="stat" wx:if="{{curDay.distance}}">{{curDay.distance}}</text>
+                <text class="stat" wx:if="{{curDay.budget}}">{{curDay.budget}}</text>
+            </view>
+        </view>
+        <view class="dh-copy" bindtap="onCopyDay">
+            <text class="dh-copy-ico">⧉</text>
+            <text>复制</text>
+        </view>
+    </view>
+
+    <view class="timeline">
+        <view
+            class="poi {{item.cls}} {{selected === index ? 'is-on' : ''}}"
+            wx:for="{{curPois}}"
+            wx:key="no"
+            id="poi-{{index}}"
+            data-index="{{index}}"
+            bindtap="onPoiTap"
+        >
+            <view class="poi-time {{item.time ? '' : 'is-empty'}}">{{item.time || '·'}}</view>
+            <view class="poi-rail"><view class="poi-dot"></view></view>
+            <view class="poi-card">
+                <view class="poi-top">
+                    <text class="tag">{{item.tagText}}</text>
+                    <text class="poi-name">{{item.name}}</text>
+                    <text class="poi-no">{{item.noText}}</text>
+                </view>
+                <text class="poi-desc">{{item.desc}}</text>
+                <view class="poi-meta">
+                    <text class="chip" wx:if="{{item.duration}}">{{item.duration}}</text>
+                    <text class="chip" wx:if="{{item.price}}">{{item.price}}</text>
+                    <text class="chip chip-night" wx:if="{{item.night}}">夜间</text>
+                    <text class="chip chip-warn" wx:if="{{!item.valid}}">坐标待确认</text>
+                    <view class="nav-btn" wx:if="{{item.valid}}" data-index="{{index}}" catchtap="onNavigate">
+                        <text class="nav-btn-ico">→</text>
+                        <text>导航</text>
+                    </view>
+                </view>
+                <view class="poi-checkin">
+                    <view class="pc-btn" data-index="{{index}}" hover-class="tap-on" hover-stay-time="60" catchtap="onCheckinTap">
+                        <text class="pc-ico">＋</text>
+                        <text>{{item.checkin ? '编辑打卡' : '记录打卡'}}</text>
+                    </view>
+                    <view class="pc-sum" wx:if="{{item.checkin}}">
+                        <text class="pc-star" wx:if="{{item.checkin.starText}}">{{item.checkin.starText}}</text>
+                        <text class="pc-txt">{{item.checkin.summary}}</text>
+                        <text class="pc-media" wx:if="{{item.checkin.mediaCount}}">{{item.checkin.mediaCount}} 个照片 / 视频</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="day-empty" wx:if="{{!curPois.length}}">
+        <text class="de-title">这一天还没排进具体点位</text>
+        <text class="de-desc">回到编辑页补几条想去的地方，或在首页重新生成一份。</text>
+    </view>
+
+    <view class="foot-note">
+        <text>点位与坐标由系统生成，出发前请再确认开放时间与交通方式。</text>
+    </view>
+
+    <view class="save-space"></view>
+
+    <view class="savebar">
+        <view class="save-left">
+            <text class="save-title">{{savedId ? '已存到我的行程' : '把这份行程存下来'}}</text>
+            <text class="save-sub">{{savedId ? '随时回看，也可以分享给同行人' : '存到云端，换手机也能看'}}</text>
+        </view>
+        <view class="save-btn {{saving ? 'is-busy' : ''}}" bindtap="onSaveTap">{{savedId ? '查看' : (saving ? '保存中' : '保存')}}</view>
+    </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{privacyOpen}}" bindtap="onPrivacyClose">
+    <view class="sheet-panel" catchtap="noop">
+        <view class="sheet-grab"></view>
+        <text class="sheet-kicker">可见范围</text>
+        <text class="sheet-title">谁可以看到这份行程</text>
+        <view class="seg">
+            <view class="seg-i {{privacyMode === 'private' ? 'on' : ''}}" hover-class="tap-on" hover-stay-time="60" data-mode="private" bindtap="onPrivacyChange">
+                <text class="seg-t">私密</text>
+                <text class="seg-d">仅自己可见</text>
+            </view>
+            <view class="seg-i {{privacyMode === 'public' ? 'on' : ''}}" hover-class="tap-on" hover-stay-time="60" data-mode="public" bindtap="onPrivacyChange">
+                <text class="seg-t">公开</text>
+                <text class="seg-d">所有人可见</text>
+            </view>
+        </view>
+        <text class="sheet-lead" wx:if="{{privacyMode === 'public'}}">公开后会出现在「发现」，别人能看到路线与你的实地打卡。</text>
+        <view class="sheet-actions">
+            <view class="sheet-btn" hover-class="tap-on" hover-stay-time="60" bindtap="onCopyText">复制行程文本</view>
+            <view class="sheet-btn is-primary" hover-class="tap-on" hover-stay-time="60" bindtap="onPrivacySave">{{publishing ? '保存中…' : '保存'}}</view>
+        </view>
+    </view>
+</view>

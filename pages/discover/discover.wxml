@@ -1,0 +1,123 @@
+<view class="page">
+    <view class="p-head">
+        <text class="p-title">先挑一个地方</text>
+        <text class="p-desc">季节、天数、人均和必去点位都整理好了，挑一个直接生成你的路线。</text>
+
+        <view class="search {{focusing ? 'is-focus' : ''}}">
+            <text class="search-ico">⌕</text>
+            <input
+                class="search-input"
+                value="{{keyword}}"
+                placeholder="搜目的地，比如 新疆 / 海边 / 草原"
+                placeholder-class="search-ph"
+                confirm-type="search"
+                bindinput="onKeywordInput"
+                bindfocus="onKeywordFocus"
+                bindblur="onKeywordBlur"
+            />
+            <view class="search-clear" wx:if="{{keyword}}" catchtap="clearKeyword">×</view>
+        </view>
+    </view>
+
+    <view class="shared">
+        <view class="sh-head">
+            <text class="sh-t">大家分享的行程</text>
+            <text class="sh-refresh" hover-class="tap-on" hover-stay-time="60" bindtap="onSharedRefresh">刷新</text>
+        </view>
+        <text class="sh-load" wx:if="{{sharedLoading}}">正在读取公开行程…</text>
+        <text class="sh-err" wx:elif="{{sharedError}}">{{sharedError}} · 点右上角刷新重试</text>
+        <view class="sh-grid" wx:elif="{{sharedRows.length}}">
+            <view
+                class="sh-card"
+                wx:for="{{sharedRows}}"
+                wx:key="id"
+                data-id="{{item.id}}"
+                hover-class="tap-on"
+                hover-stay-time="60"
+                bindtap="openShared"
+            >
+                <view class="sh-cover cover-{{item.theme}}">
+                    <text class="sh-cover-name">{{item.destination}}</text>
+                    <view class="sh-badge">公开</view>
+                </view>
+                <view class="sh-body">
+                    <view class="sh-au">
+                        <image class="sh-av" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+                        <text class="sh-av-t" wx:else>{{item.initial}}</text>
+                        <text class="sh-author">{{item.authorName}}</text>
+                        <text class="sh-day">{{item.dayText}}</text>
+                    </view>
+                    <text class="sh-title">{{item.title}}</text>
+                    <view class="sh-foot">
+                        <text class="sh-chip">{{item.poiText}}</text>
+                        <text class="sh-chip" wx:if="{{item.transport}}">{{item.transport}}</text>
+                        <text class="sh-more">看行程 ›</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+        <text class="sh-empty" wx:else>还没有人公开分享行程。打开一份自己的行程，把可见范围改成「公开」即可。</text>
+    </view>
+
+    <view class="topics">
+        <view
+            class="topic {{topicKey === item.key ? 'on' : ''}}"
+            wx:for="{{topics}}"
+            wx:key="key"
+            data-key="{{item.key}}"
+            hover-class="tap-on"
+            hover-stay-time="60"
+            bindtap="onTopicTap"
+        >{{item.name}}</view>
+    </view>
+
+    <view class="toolbar">
+        <text class="tb-count">{{shown.length}} 个目的地 · 共 {{total}} 条参考路线</text>
+        <view class="fav-filter {{favOnly ? 'on' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onFavFilter">
+            <text class="heart {{favOnly ? 'is-on' : ''}}">{{favOnly ? '♥' : '♡'}}</text>
+            <text>只看收藏</text>
+            <text class="ff-num" wx:if="{{favCount}}">{{favCount}}</text>
+        </view>
+    </view>
+
+    <view class="grid" wx:if="{{shown.length}}">
+        <view
+            class="spot"
+            wx:for="{{shown}}"
+            wx:key="id"
+            data-id="{{item.id}}"
+            hover-class="tap-on"
+            hover-stay-time="60"
+            bindtap="openSpot"
+        >
+            <view class="spot-cover cover-{{item.theme}}">
+                <text class="sc-emoji">{{item.emoji}}</text>
+                <text class="sc-en">{{item.en}}</text>
+                <view class="sc-season">{{item.seasonText}}</view>
+                <view class="sc-fav {{item.fav ? 'is-on' : ''}}" data-id="{{item.id}}" catchtap="onFavTap">
+                    {{item.fav ? '♥' : '♡'}}
+                </view>
+            </view>
+            <view class="spot-body">
+                <view class="sc-head">
+                    <text class="sc-name">{{item.name}}</text>
+                    <text class="sc-topic">{{item.topicText}}</text>
+                </view>
+                <text class="sc-sub">{{item.sub}}</text>
+                <text class="sc-blurb">{{item.blurb}}</text>
+                <view class="sc-foot">
+                    <text class="sc-chip">{{item.days}} 天</text>
+                    <text class="sc-chip sc-chip-dim">{{item.budgetText}}/人</text>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="empty" wx:else>
+        <text class="empty-title">没找到匹配的目的地</text>
+        <text class="empty-desc">换个关键词或切回「全部」，也可以直接回主页生成一条。</text>
+    </view>
+
+    <view class="foot-tip">参考路线只是起点，实际行程会按你的日期、人数与偏好重新生成。</view>
+    <view class="safe-bottom"></view>
+</view>

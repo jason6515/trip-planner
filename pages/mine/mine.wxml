@@ -1,0 +1,216 @@
+<view class="page">
+    <view class="head">
+        <view class="profile">
+            <view class="avatar-ring" hover-class="tap-on" hover-stay-time="60" bindtap="goProfile">
+                <image class="avatar" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill"></image>
+                <view class="avatar" wx:else>{{initial}}</view>
+                <view class="av-edit">编辑</view>
+            </view>
+            <view class="profile-main">
+                <text class="profile-name">{{userName}}</text>
+                <text class="profile-sub">{{mailMasked || '已登录'}}</text>
+                <text class="profile-bio" wx:if="{{userBio}}">{{userBio}}</text>
+            </view>
+            <view class="signout" hover-class="tap-on" hover-stay-time="60" bindtap="onSignOut">退出</view>
+        </view>
+    </view>
+
+    <view class="body">
+        <view class="card quota-card">
+            <view class="qc-top">
+                <view class="qc-left">
+                    <text class="qc-kicker">今日剩余生成</text>
+                    <view class="qc-num">
+                        <text class="qc-v {{quota.low ? 'is-low' : ''}}">{{quota.remain}}</text>
+                        <text class="qc-unit">/ {{quota.limit}} 次</text>
+                    </view>
+                </view>
+                <view class="qc-help" hover-class="tap-on" hover-stay-time="60" bindtap="onQuotaRule">规则</view>
+            </view>
+            <view class="qc-bar">
+                <view class="qc-bar-in" style="width: {{quota.percent}}%"></view>
+            </view>
+            <view class="qc-foot">
+                <text class="qc-note">每天 {{quota.limit}} 次 · 次日 0 点恢复</text>
+                <text class="qc-usage">累计 {{usage.count}} 次</text>
+            </view>
+        </view>
+
+        <view class="quick">
+            <view class="q" hover-class="q-press" hover-stay-time="60" bindtap="goHome">
+                <view class="q-ico q-ico-1">↗</view>
+                <text class="q-t">生成行程</text>
+            </view>
+            <view class="q" hover-class="q-press" hover-stay-time="60" bindtap="goDiscover">
+                <view class="q-ico q-ico-2">◇</view>
+                <text class="q-t">发现灵感</text>
+            </view>
+            <view class="q" hover-class="q-press" hover-stay-time="60" bindtap="goHistory">
+                <view class="q-ico q-ico-3">☰</view>
+                <text class="q-t">历史行程</text>
+            </view>
+            <view class="q" hover-class="q-press" hover-stay-time="60" bindtap="goEditor">
+                <view class="q-ico q-ico-4">✎</view>
+                <text class="q-t">自己排</text>
+            </view>
+        </view>
+
+        <view class="card prefs-card">
+            <view class="block-head">
+                <text class="block-title">出行偏好</text>
+                <view class="block-more" hover-class="tap-on" hover-stay-time="60" bindtap="goPrefs">
+                    <text>调整</text>
+                    <text class="more-arrow">›</text>
+                </view>
+            </view>
+            <view class="pref-chips">
+                <text class="pref-chip">{{prefsSummary.transport}}</text>
+                <text class="pref-chip">{{prefsSummary.budgetLevel}}</text>
+                <text class="pref-chip" wx:if="{{prefsSummary.tagCount}}">偏好 {{prefsSummary.tagCount}} 个</text>
+            </view>
+            <text class="pref-tags">{{prefsSummary.tagsText}}</text>
+            <text class="pref-note">新行程的默认偏好，生成前可改。</text>
+        </view>
+
+        <view class="card group">
+            <view class="group-head">
+                <text class="group-title">行程与数据</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" bindtap="goFav">
+                <view class="row-ico ico-fav">♥</view>
+                <view class="row-main">
+                    <text class="row-t">灵感收藏</text>
+                    <text class="row-d">还没定日子的想去清单</text>
+                </view>
+                <text class="row-value">{{favCount}}</text>
+                <text class="row-arrow">›</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" bindtap="goHistory">
+                <view class="row-ico ico-trip">☰</view>
+                <view class="row-main">
+                    <text class="row-t">已保存行程</text>
+                    <text class="row-d">按账号云端保存</text>
+                </view>
+                <text class="row-value">{{tripCount < 0 ? '—' : tripCount}}</text>
+                <text class="row-arrow">›</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" bindtap="goDiscover">
+                <view class="row-ico ico-trip">↗</view>
+                <view class="row-main">
+                    <text class="row-t">公开分享的行程</text>
+                    <text class="row-d">发布到发现页，所有人可见可收藏</text>
+                </view>
+                <text class="row-arrow">›</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" bindtap="onClearCache">
+                <view class="row-ico ico-clear">↺</view>
+                <view class="row-main">
+                    <text class="row-t">清除本机缓存</text>
+                    <text class="row-d">冷却、结果缓存与用量统计</text>
+                </view>
+                <text class="row-arrow">›</text>
+            </view>
+        </view>
+
+        <view class="card group">
+            <view class="group-head">
+                <text class="group-title">生成设置</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" bindtap="goModel">
+                <view class="row-ico ico-model">◇</view>
+                <view class="row-main">
+                    <text class="row-t">生成模型</text>
+                    <text class="row-d">默认自动选择，也可对接自有模型 API</text>
+                </view>
+                <text class="row-value">{{modelLabel}}</text>
+                <text class="row-arrow">›</text>
+            </view>
+        </view>
+
+        <view class="card group">
+            <view class="group-head">
+                <text class="group-title">账号与安全</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" bindtap="goSecurity">
+                <view class="row-ico ico-lock">◇</view>
+                <view class="row-main">
+                    <text class="row-t">登录密码</text>
+                    <text class="row-d">{{passwordText === '未设置' ? '验证码账号可用邮件验证码直接设置' : '修改登录密码，忘记旧密码也可重设'}}</text>
+                </view>
+                <text class="row-value">{{passwordText}}</text>
+                <text class="row-arrow">›</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" bindtap="onLoginMethod">
+                <view class="row-ico ico-doc">◇</view>
+                <view class="row-main">
+                    <text class="row-t">本次登录方式</text>
+                    <text class="row-d">两种方式进入同一个账号，行程与额度一致</text>
+                </view>
+                <text class="row-value">{{loginMethodText}}</text>
+                <text class="row-arrow">›</text>
+            </view>
+        </view>
+
+        <view class="card group">
+            <view class="group-head">
+                <text class="group-title">条款与关于</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" data-doc="terms" bindtap="goLegal">
+                <view class="row-ico ico-doc">◇</view>
+                <view class="row-main">
+                    <text class="row-t">用户协议</text>
+                </view>
+                <text class="row-arrow">›</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" data-doc="privacy" bindtap="goLegal">
+                <view class="row-ico ico-doc">◇</view>
+                <view class="row-main">
+                    <text class="row-t">隐私保护</text>
+                    <text class="row-d">收集了什么、存在哪、怎么删除</text>
+                </view>
+                <text class="row-arrow">›</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" data-doc="disclaimer" bindtap="goLegal">
+                <view class="row-ico ico-warn">!</view>
+                <view class="row-main">
+                    <text class="row-t">免责声明</text>
+                    <text class="row-d">内容与出行安全提示</text>
+                </view>
+                <text class="row-arrow">›</text>
+            </view>
+            <view class="row" hover-class="row-press" hover-stay-time="60" bindtap="onAbout">
+                <view class="row-ico ico-about">i</view>
+                <view class="row-main">
+                    <text class="row-t">关于与版本</text>
+                    <text class="row-d">当前 v{{version}}</text>
+                </view>
+                <text class="row-arrow">›</text>
+            </view>
+        </view>
+
+        <text class="foot">行程规划 v{{version}} · 路线仅供参考，出行前请自行核实</text>
+        <view class="safe-bottom"></view>
+    </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{sheet}}" catchtap="closeSheet">
+    <view class="sheet-panel" catchtap="noop">
+        <view class="sheet-grab"></view>
+        <text class="sheet-kicker" wx:if="{{sheet.kicker}}">{{sheet.kicker}}</text>
+        <text class="sheet-title">{{sheet.title}}</text>
+        <text class="sheet-lead" wx:if="{{sheet.lead}}">{{sheet.lead}}</text>
+        <view class="sheet-list" wx:if="{{sheet.items.length}}">
+            <view class="sheet-item" wx:for="{{sheet.items}}" wx:key="t">
+                <view class="si-i">{{index + 1}}</view>
+                <view class="si-main">
+                    <text class="si-t">{{item.t}}</text>
+                    <text class="si-d" wx:if="{{item.d}}">{{item.d}}</text>
+                </view>
+            </view>
+        </view>
+        <view class="sheet-actions">
+            <view class="sheet-btn" wx:if="{{sheet.cancelText}}" hover-class="tap-on" hover-stay-time="60" bindtap="closeSheet">{{sheet.cancelText}}</view>
+            <view class="sheet-btn is-primary {{sheet.tone === 'warn' ? 'is-warn' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onSheetConfirm">{{sheet.confirmText}}</view>
+        </view>
+    </view>
+</view>

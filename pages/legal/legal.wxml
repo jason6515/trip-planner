@@ -1,0 +1,30 @@
+<view class="page">
+    <view class="tabs">
+        <view
+            class="tab {{key === item.key ? 'on' : ''}}"
+            wx:for="{{docs}}"
+            wx:key="key"
+            data-doc="{{item.key}}"
+            hover-class="tap-on"
+            hover-stay-time="60"
+            bindtap="onDocTap"
+        >{{item.title}}</view>
+    </view>
+
+    <view class="doc" wx:if="{{doc}}">
+        <text class="doc-kicker">{{doc.kicker}}</text>
+        <text class="doc-title">{{doc.title}}</text>
+        <text class="doc-updated">更新日期：{{doc.updated}}</text>
+        <text class="doc-lead">{{doc.lead}}</text>
+
+        <view class="section" wx:for="{{doc.sections}}" wx:key="h">
+            <text class="section-h">{{item.h}}</text>
+            <text class="section-p" wx:for="{{item.ps}}" wx:for-item="p" wx:key="*this">{{p}}</text>
+        </view>
+    </view>
+
+    <view class="foot-note">
+        <text>本页文本由「行程规划」开发者提供。如对条款有疑问，或需要删除账号下的全部数据，可通过小程序右上角「···」菜单的「反馈与投诉」提交。</text>
+    </view>
+    <view class="safe-bottom"></view>
+</view>

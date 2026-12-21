@@ -1,0 +1,145 @@
+<view class="page">
+    <view class="head">
+        <text class="h-kicker">生成设置</text>
+        <text class="h-title">生成模型</text>
+        <text class="h-desc">默认使用应用内置模型并自动选择，不需要你挑具体模型。已购买大模型 API 的用户，可以改成对接自己的接口。</text>
+        <view class="cur">
+            <text class="cur-k">当前生效</text>
+            <text class="cur-v">{{currentLabel}}</text>
+        </view>
+        <text class="cur-desc">{{sourceDesc}}</text>
+    </view>
+
+    <view class="body">
+        <view class="sec">
+            <text class="sec-label">模型来源</text>
+            <view class="card sources">
+                <view class="src {{!useCustom ? 'on' : ''}}" data-source="builtin" hover-class="tap-on" hover-stay-time="60" bindtap="onSourceTap">
+                    <view class="src-radio"></view>
+                    <view class="src-main">
+                        <text class="src-t">应用内置模型 · 自动</text>
+                        <text class="src-d">由应用按可用性自动选择，失败自动换模型重试。无需任何设置。</text>
+                    </view>
+                    <text class="src-tag">默认</text>
+                </view>
+                <view class="src {{useCustom ? 'on' : ''}}" data-source="custom" hover-class="tap-on" hover-stay-time="60" bindtap="onSourceTap">
+                    <view class="src-radio"></view>
+                    <view class="src-main">
+                        <text class="src-t">对接我自己的模型 API</text>
+                        <text class="src-d">给已购买大模型 API 的用户，用你自己的密钥生成，费用走你的账户。</text>
+                    </view>
+                </view>
+            </view>
+            <text class="sec-note" wx:if="{{useCustom && !effective}}">三项配置填完整后才会真正切换；没填完整时仍使用应用内置模型。</text>
+        </view>
+
+        <view class="sec" wx:if="{{useCustom}}">
+            <text class="sec-label">自有 API 配置</text>
+            <view class="card form">
+                <view class="ff">
+                    <text class="ff-k">服务地址 Base URL</text>
+                    <input
+                        class="ff-i"
+                        value="{{baseUrl}}"
+                        placeholder="https://api.example.com/v1"
+                        placeholder-class="ff-ph"
+                        maxlength="200"
+                        bindinput="onBaseInput"
+                        bindblur="onBaseBlur"
+                    />
+                    <text class="ff-e" wx:if="{{urlError}}">{{urlError}}</text>
+                    <text class="ff-h" wx:else>兼容 OpenAI /chat/completions 接口；会自动补上路径。</text>
+                </view>
+                <view class="ff">
+                    <view class="ff-head">
+                        <text class="ff-k">API Key</text>
+                        <text class="ff-toggle" hover-class="tap-on" hover-stay-time="60" bindtap="onToggleKey">{{showKey ? '隐藏' : '显示'}}</text>
+                    </view>
+                    <input
+                        class="ff-i"
+                        value="{{apiKey}}"
+                        password="{{!showKey}}"
+                        placeholder="sk-..."
+                        placeholder-class="ff-ph"
+                        maxlength="200"
+                        bindinput="onKeyInput"
+                        bindblur="onKeyBlur"
+                    />
+                    <text class="ff-e" wx:if="{{keyError}}">{{keyError}}</text>
+                    <text class="ff-h" wx:else>只存在这台手机，不会上传到应用服务器；建议填只用于本小程序的密钥。</text>
+                </view>
+                <view class="ff">
+                    <text class="ff-k">模型 ID</text>
+                    <input
+                        class="ff-i"
+                        value="{{modelId}}"
+                        placeholder="例如 deepseek-chat"
+                        placeholder-class="ff-ph"
+                        maxlength="80"
+                        bindinput="onModelInput"
+                        bindblur="onModelBlur"
+                    />
+                    <text class="ff-e" wx:if="{{modelError}}">{{modelError}}</text>
+                    <text class="ff-h" wx:else>填你在服务商那里购买的模型名称。</text>
+                </view>
+                <view class="test {{testing ? 'is-busy' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onTest">{{testing ? '测试中…' : '测试连接'}}</view>
+                <text class="tr {{testOk ? 'ok' : ''}}" wx:if="{{testText}}">{{testText}}</text>
+            </view>
+            <view class="card notice">
+                <text class="nt-t">上线前请确认</text>
+                <text class="nt-p">小程序后台需把该域名加入 request 合法域名，真机才能请求；开发版与体验版可临时关闭校验。</text>
+                <text class="nt-p">自有 API 由你的密钥计费，不占应用「每个账号每天 5 次」额度；行程模板与地图打点仍由应用提供。</text>
+            </view>
+        </view>
+
+        <view class="sec">
+            <text class="sec-label">内置模板风格</text>
+            <view class="card styles">
+                <view
+                    class="st {{item.on ? 'on' : ''}}"
+                    wx:for="{{styleRows}}"
+                    wx:key="key"
+                    data-key="{{item.key}}"
+                    hover-class="tap-on"
+                    hover-stay-time="60"
+                    bindtap="onStyleTap"
+                >
+                    <text class="st-name">{{item.name}}</text>
+                    <text class="st-note">{{item.note}}</text>
+                </view>
+            </view>
+            <text class="sec-note">只调每天的点位密度与描述长度，字段结构、地图打点逻辑与模型来源无关。</text>
+        </view>
+
+        <view class="card boundary">
+            <text class="bd-t">关于「用自己的模型」</text>
+            <text class="bd-p">指你已购买、能直接调用的大模型 API。应用把同一份行程模板发给你的接口，结果与内置流程一样做校验与地图打点。</text>
+            <text class="bd-p">不启用时由应用内置网关自动选模型，你无需、也不会在界面里挑具体模型。设置仅存本机，恢复默认即回到内置模型；已保存行程不受影响。</text>
+        </view>
+
+        <view class="reset" hover-class="tap-on" hover-stay-time="60" bindtap="onReset">恢复默认设置</view>
+        <view class="safe-bottom"></view>
+    </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{sheet}}" catchtap="closeSheet">
+    <view class="sheet-panel" catchtap="noop">
+        <view class="sheet-grab"></view>
+        <text class="sheet-kicker" wx:if="{{sheet.kicker}}">{{sheet.kicker}}</text>
+        <text class="sheet-title">{{sheet.title}}</text>
+        <text class="sheet-lead" wx:if="{{sheet.lead}}">{{sheet.lead}}</text>
+        <view class="sheet-list" wx:if="{{sheet.items.length}}">
+            <view class="sheet-item" wx:for="{{sheet.items}}" wx:key="t">
+                <view class="si-i">{{index + 1}}</view>
+                <view class="si-main">
+                    <text class="si-t">{{item.t}}</text>
+                    <text class="si-d" wx:if="{{item.d}}">{{item.d}}</text>
+                </view>
+            </view>
+        </view>
+        <view class="sheet-actions">
+            <view class="sheet-btn" wx:if="{{sheet.cancelText}}" hover-class="tap-on" hover-stay-time="60" bindtap="closeSheet">{{sheet.cancelText}}</view>
+            <view class="sheet-btn is-primary" hover-class="tap-on" hover-stay-time="60" bindtap="onSheetConfirm">{{sheet.confirmText}}</view>
+        </view>
+    </view>
+</view>

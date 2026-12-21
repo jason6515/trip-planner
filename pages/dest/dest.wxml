@@ -1,0 +1,117 @@
+<view class="page" wx:if="{{spot}}">
+    <view class="hero cover-{{spot.theme}}">
+        <text class="hero-emoji">{{spot.emoji}}</text>
+
+        <view class="hero-top">
+            <text class="hero-region">{{spot.region}}</text>
+            <view class="hero-fav {{fav ? 'is-on' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onFavTap">
+                <text class="hf-ico">{{fav ? '♥' : '♡'}}</text>
+                <text>{{fav ? '已收藏' : '收藏'}}</text>
+            </view>
+        </view>
+
+        <text class="hero-name">{{spot.name}}</text>
+        <text class="hero-sub">{{spot.sub}}</text>
+        <text class="hero-en">{{spot.en}}</text>
+
+        <view class="hero-stats">
+            <view class="hs">
+                <text class="hs-v">{{spot.days}} 天</text>
+                <text class="hs-k">建议天数</text>
+            </view>
+            <view class="hs-line"></view>
+            <view class="hs">
+                <text class="hs-v">¥{{spot.budget}}</text>
+                <text class="hs-k">人均参考</text>
+            </view>
+            <view class="hs-line"></view>
+            <view class="hs">
+                <text class="hs-v">{{spot.seasonText}}</text>
+                <text class="hs-k">{{spot.best}}</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="body">
+        <text class="blurb">{{spot.blurb}}</text>
+
+        <view class="hl-list">
+            <view class="hl" wx:for="{{spot.highlights}}" wx:key="*this">
+                <view class="hl-dot"></view>
+                <text class="hl-text">{{item}}</text>
+            </view>
+        </view>
+
+        <view class="sec">
+            <view class="sec-head">
+                <text class="sec-title">值得去的点位</text>
+                <text class="sec-note">{{pois.length}} 个 · 点右侧可直接导航</text>
+            </view>
+            <view class="poi-list">
+                <view class="poi" wx:for="{{pois}}" wx:key="no">
+                    <view class="poi-no">{{item.noText}}</view>
+                    <view class="poi-main">
+                        <view class="poi-top">
+                            <text class="poi-name">{{item.name}}</text>
+                            <text class="poi-tag cat-{{item.cat}}">{{item.catText}}</text>
+                        </view>
+                        <text class="poi-note">{{item.note}}</text>
+                    </view>
+                    <view
+                        class="poi-nav"
+                        data-index="{{index}}"
+                        hover-class="tap-on"
+                        hover-stay-time="60"
+                        catchtap="onNavigate"
+                    >
+                        <text class="pn-ico">→</text>
+                        <text>导航</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <view class="sec">
+            <view class="sec-head">
+                <text class="sec-title">可以这么排</text>
+                <text class="sec-note">参考节奏，不是唯一解</text>
+            </view>
+            <view class="rhythm">
+                <view class="rt" wx:for="{{rhythm}}" wx:key="span">
+                    <view class="rt-span">{{item.span}}</view>
+                    <view class="rt-line"></view>
+                    <text class="rt-text">{{item.text}}</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="tip-card">
+            <text class="tip-k">出发前提醒</text>
+            <text class="tip-text">{{spot.tips}}</text>
+        </view>
+
+        <view class="copy-row" hover-class="tap-on" hover-stay-time="60" bindtap="onCopy">
+            <text class="cr-ico">⧉</text>
+            <text class="cr-text">复制这份路线（点位 + 节奏）</text>
+            <text class="cr-arrow">›</text>
+        </view>
+
+        <view class="foot-note">坐标是参考值，实际导航请以地图定位为准；季节与预算为往年经验，出行前再确认。</view>
+        <view class="bar-space"></view>
+    </view>
+
+    <view class="bar">
+        <view class="bar-btn" hover-class="btn-press" hover-stay-time="60" bindtap="onUse">
+            <text class="bb-t">用 {{spot.name}} 生成行程</text>
+            <text class="bb-s">{{spot.days}} 天 · 按你的日期人数重排</text>
+        </view>
+    </view>
+</view>
+
+<view class="page" wx:else>
+    <view class="empty">
+        <text class="empty-title">这个目的地没有找到</text>
+        <text class="empty-desc">回发现页重新挑一个。</text>
+        <view class="btn-ghost empty-btn" bindtap="goDiscover">回发现页</view>
+    </view>
+</view>

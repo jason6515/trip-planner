@@ -1,0 +1,14 @@
+# 依赖与小程序 npm 构建产物（由 npm install 与开发者工具「构建 npm」重新生成）
+node_modules/
+miniprogram_npm/
+
+# 本机私有配置与 WorkBuddy 项目元数据
+project.private.config.json
+.wbapp_*.privacy.json
+
+# 系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

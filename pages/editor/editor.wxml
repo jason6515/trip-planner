@@ -1,0 +1,378 @@
+<view class="page" wx:if="{{loading}}">
+    <view class="state-box">
+        <view class="spinner"></view>
+        <text class="state-text">正在打开编辑器…</text>
+    </view>
+</view>
+
+<view class="page" wx:else>
+    <view class="head">
+        <view class="head-top">
+            <view class="back" hover-class="tap-on" hover-stay-time="60" bindtap="goBack">‹</view>
+            <text class="head-kicker">{{sourceText}}</text>
+        </view>
+        <input
+            class="title-input"
+            value="{{title}}"
+            placeholder="给这条路线起个名字"
+            placeholder-class="title-ph"
+            maxlength="24"
+            bindinput="onTitleInput"
+        />
+        <view class="meta-row">
+            <view class="meta-cell">
+                <text class="meta-k">城市</text>
+                <input
+                    class="meta-v"
+                    value="{{destination}}"
+                    placeholder="必填"
+                    placeholder-class="meta-ph"
+                    maxlength="12"
+                    bindinput="onDestinationInput"
+                />
+            </view>
+            <view class="meta-cell">
+                <text class="meta-k">人数</text>
+                <view class="meta-num">
+                    <input
+                        class="mn-i"
+                        type="number"
+                        value="{{peopleText}}"
+                        maxlength="3"
+                        placeholder="2"
+                        placeholder-class="mn-ph"
+                        bindinput="onPeopleInput"
+                        bindblur="onPeopleBlur"
+                    />
+                    <text class="mn-u">人</text>
+                </view>
+            </view>
+            <view class="meta-cell">
+                <text class="meta-k">人均预算</text>
+                <input
+                    class="meta-v"
+                    type="number"
+                    value="{{budget}}"
+                    placeholder="选填"
+                    placeholder-class="meta-ph"
+                    bindinput="onBudgetInput"
+                />
+            </view>
+        </view>
+    </view>
+
+
+    <view class="info-card">
+        <view class="info-head">
+            <text class="info-t">行程信息</text>
+            <text class="info-n">共 {{days.length}} 天 · 都会存进这份行程</text>
+        </view>
+        <view class="info-row">
+            <view class="info-cell">
+                <text class="info-k">出发地</text>
+                <input
+                    class="info-v"
+                    value="{{origin}}"
+                    placeholder="选填"
+                    placeholder-class="info-ph"
+                    maxlength="20"
+                    bindinput="onOriginInput"
+                />
+            </view>
+            <view class="info-cell">
+                <text class="info-k">出发日期</text>
+                <view class="info-v info-pick is-action" hover-class="tap-on" hover-stay-time="60" data-field="startDate" bindtap="onOpenDatePicker">
+                    <text class="ip-t">{{startDate}}</text>
+                    <text class="ip-a">›</text>
+                </view>
+            </view>
+            <view class="info-cell">
+                <text class="info-k">出发时间</text>
+                <view class="info-v info-pick is-action" hover-class="tap-on" hover-stay-time="60" data-field="startTime" bindtap="onOpenTimePicker">
+                    <text class="ip-t">{{startTime}}</text>
+                    <text class="ip-a">›</text>
+                </view>
+            </view>
+        </view>
+        <view class="info-trans">
+            <text class="info-k">主要交通</text>
+            <view class="info-chips">
+                <view
+                    class="info-chip {{transport === item ? 'on' : ''}}"
+                    wx:for="{{transports}}"
+                    wx:key="*this"
+                    hover-class="tap-on"
+                    hover-stay-time="60"
+                    data-value="{{item}}"
+                    bindtap="onTransportTap"
+                >{{item}}</view>
+            </view>
+        </view>
+        <text class="info-hint">日期和时间随时可改；切到「按日期」才会把日期分配到每一天。</text>
+    </view>
+    <view class="mode-bar">
+        <view class="seg">
+            <view class="seg-i {{dateMode === 'date' ? 'on' : ''}}" data-mode="date" hover-class="tap-on" hover-stay-time="60" bindtap="onDateModeTap">按日期</view>
+            <view class="seg-i {{dateMode === 'free' ? 'on' : ''}}" data-mode="free" hover-class="tap-on" hover-stay-time="60" bindtap="onDateModeTap">不排日期</view>
+        </view>
+        <text class="mode-tip">{{dateMode === 'date' ? '每天标出具体日期 · 出发日在上方改' : '只写「第几天」，不绑定具体日期'}}</text>
+    </view>
+
+    <view class="daybar">
+        <view
+            class="day-chip {{dayIndex === index ? 'on' : ''}}"
+            wx:for="{{days}}"
+            wx:key="label"
+            id="day-{{index}}"
+            data-index="{{index}}"
+            bindtap="onDayTap"
+        >
+            <text class="dc-t">{{item.dateText}}</text>
+            <text class="dc-d">{{item.pois.length}} 个点</text>
+        </view>
+        <view class="day-add" hover-class="tap-on" hover-stay-time="60" bindtap="onAddDay">+ 加一天</view>
+    </view>
+
+    <view class="day-head">
+        <view class="dh-left">
+            <text class="dh-kicker">DAY {{dayIndex + 1}}{{dateMode === 'date' && curDay.date ? ' · ' + curDay.date : ''}}</text>
+            <input
+                class="dh-input"
+                value="{{curDay.title}}"
+                placeholder="这天干嘛？例如：抵达 + 老城闲逛"
+                placeholder-class="dh-ph"
+                maxlength="24"
+                bindinput="onDayTitleInput"
+            />
+        </view>
+        <text class="dh-del {{confirmDay ? 'is-danger' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onRemoveDay">{{confirmDay ? '再点一次删除' : '删这天'}}</text>
+    </view>
+
+
+    <view class="day-map" wx:if="{{mapCount > 0}}">
+        <view class="dm-head">
+            <text class="dm-t">当天路线地图</text>
+            <text class="dm-n">{{mapCount}} 个点位已标注</text>
+        </view>
+        <map
+            class="dm-map"
+            latitude="{{mapCenter.lat}}"
+            longitude="{{mapCenter.lng}}"
+            scale="12"
+            markers="{{mapMarkers}}"
+            polyline="{{mapPolyline}}"
+            enable-scroll="{{false}}"
+            enable-zoom="{{true}}"
+            show-location="{{false}}"
+        ></map>
+        <text class="dm-hint">标记上有编号和名称，虚线是当天顺序；点列表里的「已上图」可直接导航</text>
+    </view>
+    <view class="plist">
+        <view class="pitem" wx:for="{{curPois}}" wx:key="no">
+            <view class="p-time {{item.timeText ? '' : 'is-empty'}}">{{item.timeText || '·'}}</view>
+            <view class="p-body" data-index="{{index}}" hover-class="tap-on" hover-stay-time="60" bindtap="onEditPoi">
+                <view class="p-top">
+                    <text class="p-cat cat-{{item.category}}">{{item.catName}}</text>
+                    <text class="p-name">{{item.name}}</text>
+                    <text class="p-no">{{item.noText}}</text>
+                </view>
+                <text class="p-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+                <view class="p-tags">
+                    <text class="p-tag" wx:if="{{item.duration}}">{{item.duration}}</text>
+                    <text class="p-tag" wx:if="{{item.night}}">夜间</text>
+                    <text class="p-tag p-tag-warn" wx:if="{{!item.valid}}">未标坐标</text>
+                    <text class="p-tag p-tag-ok" wx:else data-index="{{index}}" catchtap="onLocatePoi">已上图 · 导航 ›</text>
+                </view>
+            </view>
+            <view class="p-ops">
+                <view class="op" data-index="{{index}}" data-delta="-1" hover-class="tap-on" catchtap="onMovePoi">↑</view>
+                <view class="op" data-index="{{index}}" data-delta="1" hover-class="tap-on" catchtap="onMovePoi">↓</view>
+                <view class="op op-del" data-index="{{index}}" hover-class="tap-on" catchtap="onRemovePoi">✕</view>
+            </view>
+        </view>
+
+        <view class="empty-pois" wx:if="{{curPois.length === 0}}">
+            <text class="ep-title">这天还没有点位</text>
+            <text class="ep-desc">把想去的馆子、街区、景点加进来；时间可以留空，只写顺序也行。</text>
+        </view>
+
+        <view class="add-poi" hover-class="tap-on" hover-stay-time="60" bindtap="onAddPoi">
+            <text class="ap-plus">+</text>
+            <text>添加点位</text>
+        </view>
+    </view>
+
+    <view class="foot-note">
+        <text>写了时间的按时间排序，没写时间的排在后面；用地图选过点的会标在上方地图和结果页地图上。</text>
+    </view>
+
+    <view class="save-space"></view>
+    <view class="savebar">
+        <view class="save-left">
+            <text class="save-title">{{fromTripId ? '改完了怎么存？' : '保存这条路线'}}</text>
+            <text class="save-sub">{{fromTripId ? '可覆盖原行程，也可另存一份' : '存到「历史行程」，换手机也能看'}}</text>
+        </view>
+        <view class="save-btn {{saving ? 'is-busy' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onSave">{{saving ? '保存中' : '保存'}}</view>
+    </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{sheetOpen}}" catchtap="closeSheet">
+    <view class="sheet" catchtap="noop">
+        <view class="sheet-head">
+            <text class="sheet-title">{{editingIndex > -1 ? '编辑点位' : '添加点位'}}</text>
+            <text class="sheet-x" bindtap="closeSheet">×</text>
+        </view>
+
+        <input
+            class="s-input"
+            value="{{form.name}}"
+            placeholder="点位名称，例如：新疆博物馆"
+            placeholder-class="s-ph"
+            maxlength="30"
+            data-key="name"
+            bindinput="onFormInput"
+        />
+
+        <view class="s-cats">
+            <view
+                class="s-cat {{form.category === item.key ? 'on cat-' + item.key : ''}}"
+                wx:for="{{cats}}"
+                wx:key="key"
+                data-key="{{item.key}}"
+                bindtap="onCategoryTap"
+            >{{item.name}}</view>
+        </view>
+
+        <view class="s-row">
+            <view class="s-pick is-action" hover-class="tap-on" hover-stay-time="60" data-field="poiTime" bindtap="onOpenTimePicker">
+                <text class="s-pick-k">时间</text>
+                <text class="s-pick-v {{form.time ? '' : 'is-empty'}}">{{form.time || '不设'}} ›</text>
+            </view>
+            <input
+                class="s-input s-half"
+                value="{{form.duration}}"
+                placeholder="停留时长"
+                placeholder-class="s-ph"
+                maxlength="12"
+                data-key="duration"
+                bindinput="onFormInput"
+            />
+        </view>
+
+        <view class="s-time-ops">
+            <text class="s-time-note">时间可以留空，只写「第几天去哪」也可以</text>
+            <text class="s-time-clear" wx:if="{{form.time}}" bindtap="onClearTime">清空时间</text>
+        </view>
+
+        <textarea
+            class="s-area"
+            value="{{form.desc}}"
+            placeholder="为什么来、看什么吃什么（选填）"
+            placeholder-class="s-ph"
+            maxlength="120"
+            data-key="desc"
+            bindinput="onFormInput"
+        ></textarea>
+
+        <view class="s-loc" bindtap="onPickLocation">
+            <text class="s-loc-ico">◎</text>
+            <text class="s-loc-t">{{form.lat ? '已在地图上标注，点此重选' : '在地图上选点（可选）'}}</text>
+            <text class="s-loc-clear" wx:if="{{form.lat}}" catchtap="onClearLocation">清除</text>
+        </view>
+
+        <view class="s-map" wx:if="{{previewMarkers.length}}">
+            <map
+                class="s-map-c"
+                latitude="{{previewCenter.lat}}"
+                longitude="{{previewCenter.lng}}"
+                scale="16"
+                markers="{{previewMarkers}}"
+                enable-scroll="{{false}}"
+                show-location="{{false}}"
+            ></map>
+            <text class="s-map-cap">◎ {{form.address || form.name || '已标注位置'}}</text>
+        </view>
+
+        <view class="btn-primary sheet-save" hover-class="tap-on" hover-stay-time="60" bindtap="onSheetSave">保存点位</view>
+    </view>
+</view>
+
+<!-- 覆盖 / 另存：页面内选择，不依赖系统弹层 -->
+<view class="sheet-mask" wx:if="{{saveChoiceOpen}}" bindtap="onSaveChoiceClose">
+    <view class="sheet-panel" catchtap="noop">
+        <view class="sheet-grab"></view>
+        <text class="sheet-kicker">保存行程</text>
+        <text class="sheet-title">改完了怎么存？</text>
+        <text class="sheet-lead">覆盖会更新原来那份；另存会多出一份新行程，原来的不会被删掉。</text>
+        <view class="sheet-list">
+            <view class="sheet-item">
+                <view class="si-i">1</view>
+                <view class="si-main">
+                    <text class="si-t">覆盖这份行程</text>
+                    <text class="si-d">历史记录里还是一条，内容是刚改完的版本</text>
+                </view>
+            </view>
+            <view class="sheet-item">
+                <view class="si-i">2</view>
+                <view class="si-main">
+                    <text class="si-t">另存为新行程</text>
+                    <text class="si-d">保留原版，再新增一份，想对比两版时用</text>
+                </view>
+            </view>
+        </view>
+        <view class="sheet-actions">
+            <view class="sheet-btn" hover-class="tap-on" hover-stay-time="60" bindtap="onSaveOverwrite">覆盖原行程</view>
+            <view class="sheet-btn is-primary" hover-class="tap-on" hover-stay-time="60" bindtap="onSaveAsNew">另存为新行程</view>
+        </view>
+    </view>
+</view>
+
+<!-- 日期 / 时间选择：纯页面弹层，盖在点位弹层之上 -->
+<view class="pick-mask" wx:if="{{picker.open}}" bindtap="onPickClose">
+    <view class="pick-panel" catchtap="noop">
+        <view class="pick-head">
+            <text class="pick-title">{{picker.title}}</text>
+            <text class="pick-x" catchtap="onPickClose">×</text>
+        </view>
+
+        <block wx:if="{{picker.type === 'date'}}">
+            <view class="pick-quick">
+                <view class="pq-i" wx:for="{{picker.shortcuts}}" wx:key="iso" hover-class="tap-on" hover-stay-time="60" data-iso="{{item.iso}}" bindtap="onPickShortcut">{{item.label}}</view>
+            </view>
+            <view class="pick-month">
+                <view class="pm-b" hover-class="tap-on" hover-stay-time="60" data-delta="-1" bindtap="onPickMonth">‹</view>
+                <text class="pm-t">{{picker.monthLabel}}</text>
+                <view class="pm-b" hover-class="tap-on" hover-stay-time="60" data-delta="1" bindtap="onPickMonth">›</view>
+            </view>
+            <view class="pick-week">
+                <text class="pw" wx:for="{{picker.weekdays}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="pick-grid">
+                <view class="{{item.cls}}" wx:for="{{picker.cells}}" wx:key="key" hover-class="tap-on" hover-stay-time="60" data-iso="{{item.iso}}" bindtap="onPickDay">{{item.day}}</view>
+            </view>
+            <view class="pick-foot">
+                <text class="pick-cur">已选 {{picker.selectedText}} · 点日期即可修改</text>
+                <view class="pick-ok" hover-class="tap-on" hover-stay-time="60" bindtap="onPickConfirm">用这一天</view>
+            </view>
+        </block>
+
+        <block wx:else>
+            <view class="pick-quick">
+                <view class="pq-i" wx:for="{{picker.quick}}" wx:key="*this" hover-class="tap-on" hover-stay-time="60" data-value="{{item}}" bindtap="onPickQuickTime">{{item}}</view>
+            </view>
+            <text class="pick-sub">小时</text>
+            <view class="pick-hours">
+                <view class="{{item.cls}}" wx:for="{{picker.hours}}" wx:key="v" hover-class="tap-on" hover-stay-time="60" data-value="{{item.v}}" bindtap="onPickHour">{{item.label}}</view>
+            </view>
+            <text class="pick-sub">分钟（每 5 分钟）</text>
+            <view class="pick-minutes">
+                <view class="{{item.cls}}" wx:for="{{picker.minutes}}" wx:key="v" hover-class="tap-on" hover-stay-time="60" data-value="{{item.v}}" bindtap="onPickMinute">{{item.label}}</view>
+            </view>
+            <view class="pick-foot">
+                <text class="pick-cur">{{picker.preview}}</text>
+                <view class="pick-clear" wx:if="{{picker.allowClear}}" hover-class="tap-on" hover-stay-time="60" bindtap="onPickClear">不设时间</view>
+                <view class="pick-ok" hover-class="tap-on" hover-stay-time="60" bindtap="onPickConfirm">确定</view>
+            </view>
+        </block>
+    </view>
+</view>

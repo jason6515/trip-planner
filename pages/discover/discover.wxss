@@ -1,0 +1,471 @@
+.page {
+    padding: 0 28rpx calc(40rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 头部 ---------- */
+.p-head {
+    padding: 34rpx 8rpx 22rpx;
+}
+
+.search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 84rpx;
+    margin-top: 26rpx;
+    padding: 0 22rpx;
+    border-radius: 22rpx;
+    background: #ffffff;
+    border: 2rpx solid rgba(24, 38, 48, 0.06);
+    box-shadow: var(--shadow-1);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.search.is-focus {
+    border-color: rgba(27, 75, 99, 0.4);
+    box-shadow: var(--shadow-1);
+}
+
+.search-ico {
+    flex: 0 0 auto;
+    margin-right: 12rpx;
+    font-size: 30rpx;
+    line-height: 1;
+    color: #a6b1b7;
+}
+
+.search-input {
+    flex: 1;
+    min-width: 0;
+    height: 84rpx;
+    font-size: 26rpx;
+    color: #182630;
+}
+
+.search-ph {
+    font-size: 25rpx;
+    color: #aab5b9;
+}
+
+.search-clear {
+    flex: 0 0 auto;
+    width: 44rpx;
+    height: 44rpx;
+    line-height: 40rpx;
+    text-align: center;
+    border-radius: 50%;
+    font-size: 26rpx;
+    color: #84939b;
+    background: #f4f6f3;
+}
+
+/* ---------- 主题筛选：3 列网格对齐，不横滑 ---------- */
+.topics {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 4rpx 0 0;
+}
+
+.topic {
+    flex: 0 0 calc(33.333% - 8rpx);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 62rpx;
+    margin: 0 8rpx 12rpx 0;
+    padding: 0 10rpx;
+    border-radius: 100rpx;
+    font-size: 24rpx;
+    color: #354855;
+    background: #ffffff;
+    border: 2rpx solid rgba(24, 38, 48, 0.06);
+    transition: all 0.18s ease;
+}
+
+.topic.on {
+    color: #ffffff;
+    font-weight: 600;
+    border-color: transparent;
+    background: var(--brand);
+    box-shadow: var(--shadow-1);
+}
+
+/* ---------- 工具条 ---------- */
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 30rpx 4rpx 20rpx;
+}
+
+.tb-count {
+    font-size: 22rpx;
+    color: #84939b;
+    letter-spacing: 0.5rpx;
+}
+
+.fav-filter {
+    display: flex;
+    align-items: center;
+    height: 52rpx;
+    padding: 0 16rpx;
+    border-radius: 100rpx;
+    font-size: 21rpx;
+    color: #5d6f79;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2rpx solid rgba(24, 38, 48, 0.07);
+}
+
+.fav-filter.on {
+    color: #a4526b;
+    border-color: rgba(225, 29, 116, 0.24);
+    background: rgba(164, 82, 107, 0.08);
+}
+
+.heart {
+    margin-right: 6rpx;
+    font-size: 22rpx;
+    color: #c9d1d2;
+}
+
+.heart.is-on {
+    color: #a4526b;
+}
+
+.ff-num {
+    margin-left: 8rpx;
+    padding: 0 10rpx;
+    border-radius: 100rpx;
+    font-size: 18rpx;
+    font-weight: 700;
+    color: #ffffff;
+    background: #a4526b;
+}
+
+/* ---------- 卡片网格 ---------- */
+.grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.spot {
+    width: calc(50% - 10rpx);
+    margin-bottom: 22rpx;
+    border-radius: 20rpx;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: var(--shadow-1);
+}
+
+.spot-cover {
+    position: relative;
+    height: 196rpx;
+    overflow: hidden;
+}
+
+.sc-glow {
+    display: none;
+}
+
+.sc-emoji {
+    position: absolute;
+    top: 50%;
+    left: 26rpx;
+    font-size: 54rpx;
+    line-height: 1;
+    transform: translateY(-56%);
+    opacity: 0.96;
+}
+
+.sc-en {
+    position: absolute;
+    left: 24rpx;
+    bottom: 18rpx;
+    right: 20rpx;
+    font-size: 18rpx;
+    font-weight: 700;
+    letter-spacing: 2rpx;
+    color: rgba(255, 255, 255, 0.72);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sc-season {
+    position: absolute;
+    top: 16rpx;
+    left: 18rpx;
+    padding: 4rpx 12rpx;
+    border-radius: 100rpx;
+    font-size: 17rpx;
+    color: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.2);
+    border: 1rpx solid rgba(255, 255, 255, 0.32);
+}
+
+.sc-fav {
+    position: absolute;
+    top: 12rpx;
+    right: 12rpx;
+    width: 52rpx;
+    height: 52rpx;
+    line-height: 50rpx;
+    text-align: center;
+    border-radius: 50%;
+    font-size: 24rpx;
+    color: #ffffff;
+    background: rgba(24, 38, 48, 0.18);
+    backdrop-filter: blur(4rpx);
+}
+
+.sc-fav.is-on {
+    color: #a4526b;
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.spot-body {
+    padding: 20rpx 20rpx 22rpx;
+}
+
+.sc-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.sc-name {
+    font-size: 30rpx;
+    font-weight: 700;
+    color: #182630;
+    letter-spacing: -0.5rpx;
+}
+
+.sc-topic {
+    flex: 0 0 auto;
+    margin-left: 8rpx;
+    font-size: 17rpx;
+    color: #84939b;
+}
+
+.sc-sub {
+    display: block;
+    margin-top: 6rpx;
+    font-size: 21rpx;
+    color: #5d6f79;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sc-blurb {
+    display: -webkit-box;
+    height: 68rpx;
+    margin-top: 12rpx;
+    font-size: 21rpx;
+    line-height: 1.62;
+    color: #5d6f79;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.sc-foot {
+    display: flex;
+    align-items: center;
+    margin-top: 16rpx;
+}
+
+.sc-chip {
+    margin-right: 10rpx;
+    padding: 5rpx 14rpx;
+    border-radius: 8rpx;
+    font-size: 19rpx;
+    font-weight: 600;
+    color: #354855;
+    background: #f4f6f3;
+}
+
+.sc-chip-dim {
+    color: #84939b;
+    font-weight: 500;
+}
+
+/* ---------- 大家分享的行程：与下方推荐卡片同款视觉 ---------- */
+.shared {
+    margin: 22rpx 0 4rpx;
+}
+
+.sh-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14rpx;
+}
+
+.sh-t {
+    font-size: 27rpx;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.sh-refresh {
+    font-size: 21rpx;
+    font-weight: 600;
+    color: var(--brand);
+}
+
+.sh-load,
+.sh-err,
+.sh-empty {
+    display: block;
+    padding: 18rpx 4rpx;
+    font-size: 22rpx;
+    line-height: 1.65;
+    color: var(--muted);
+}
+
+.sh-err {
+    color: var(--accent);
+}
+
+.sh-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.sh-card {
+    width: calc(50% - 10rpx);
+    margin-bottom: 22rpx;
+    border-radius: 20rpx;
+    background: var(--card);
+    overflow: hidden;
+    box-shadow: var(--shadow-1);
+}
+
+.sh-card:active {
+    transform: scale(0.985);
+    opacity: 0.96;
+}
+
+.sh-cover {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 168rpx;
+    overflow: hidden;
+}
+
+.sh-cover-name {
+    position: relative;
+    z-index: 2;
+    padding: 0 18rpx 16rpx;
+    font-size: 30rpx;
+    font-weight: 700;
+    letter-spacing: 0.5rpx;
+    color: #ffffff;
+    text-shadow: 0 1rpx 8rpx rgba(0, 0, 0, 0.22);
+}
+
+.sh-badge {
+    position: absolute;
+    top: 14rpx;
+    left: 14rpx;
+    z-index: 2;
+    padding: 3rpx 12rpx;
+    border-radius: 100rpx;
+    font-size: 17rpx;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.2);
+    border: 1rpx solid rgba(255, 255, 255, 0.34);
+}
+
+.sh-body {
+    padding: 18rpx 18rpx 20rpx;
+}
+
+.sh-au {
+    display: flex;
+    align-items: center;
+}
+
+.sh-av {
+    width: 40rpx;
+    height: 40rpx;
+    border-radius: 50%;
+}
+
+.sh-av-t {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40rpx;
+    height: 40rpx;
+    border-radius: 50%;
+    font-size: 19rpx;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.sh-author {
+    flex: 1;
+    min-width: 0;
+    margin-left: 10rpx;
+    font-size: 21rpx;
+    color: var(--ink-2);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sh-day {
+    flex: 0 0 auto;
+    margin-left: 8rpx;
+    font-size: 19rpx;
+    color: var(--muted);
+}
+
+.sh-title {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 27rpx;
+    font-weight: 700;
+    color: var(--ink);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sh-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8rpx;
+    margin-top: 12rpx;
+}
+
+.sh-chip {
+    padding: 5rpx 12rpx;
+    border-radius: 8rpx;
+    font-size: 19rpx;
+    color: var(--ink-3);
+    background: #f4f6f3;
+}
+
+.sh-more {
+    margin-left: auto;
+    font-size: 20rpx;
+    font-weight: 600;
+    color: var(--brand);
+}
+
+/* ---------- 其他 ---------- */
+.foot-tip {
+    margin: 26rpx 8rpx 0;
+    font-size: 20rpx;
+    line-height: 1.7;
+    color: #a6b1b7;
+}

@@ -1,0 +1,102 @@
+.page {
+    min-height: 100vh;
+    padding: 24rpx 32rpx 40rpx;
+    background: #f6f6f3;
+}
+
+/* ---------- 切换 ---------- */
+.tabs {
+    display: flex;
+    padding: 6rpx;
+    border-radius: 20rpx;
+    background: rgba(24, 38, 48, 0.05);
+}
+
+.tab {
+    flex: 1;
+    height: 70rpx;
+    line-height: 70rpx;
+    text-align: center;
+    border-radius: 16rpx;
+    font-size: 24rpx;
+    font-weight: 600;
+    color: var(--ink-3);
+}
+
+.tab.on {
+    color: #1b4b63;
+    background: #ffffff;
+    box-shadow: var(--shadow-1);
+}
+
+/* ---------- 正文 ---------- */
+.doc {
+    margin-top: 26rpx;
+    padding: 36rpx 30rpx 34rpx;
+    border-radius: 20rpx;
+    background: #ffffff;
+    box-shadow: var(--shadow-1);
+}
+
+.doc-kicker {
+    display: block;
+    font-size: 19rpx;
+    font-weight: 700;
+    letter-spacing: 3rpx;
+    color: #1b4b63;
+}
+
+.doc-title {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 44rpx;
+    font-weight: 700;
+    letter-spacing: -0.6rpx;
+    color: var(--ink);
+}
+
+.doc-updated {
+    display: block;
+    margin-top: 10rpx;
+    font-size: 21rpx;
+    color: var(--muted-2);
+}
+
+.doc-lead {
+    display: block;
+    margin-top: 22rpx;
+    padding: 20rpx 22rpx;
+    border-radius: 18rpx;
+    font-size: 23rpx;
+    line-height: 1.75;
+    color: #354855;
+    background: #f4f6f3;
+}
+
+.section {
+    margin-top: 34rpx;
+}
+
+.section-h {
+    display: block;
+    font-size: 28rpx;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.2rpx;
+}
+
+.section-p {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 24rpx;
+    line-height: 1.85;
+    color: #354855;
+}
+
+.foot-note {
+    margin-top: 28rpx;
+    padding: 0 6rpx;
+    font-size: 20rpx;
+    line-height: 1.8;
+    color: var(--muted-2);
+}

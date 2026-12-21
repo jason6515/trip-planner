@@ -1,0 +1,69 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/discover/discover",
+    "pages/history/history",
+    "pages/mine/mine",
+    "pages/login/login",
+    "pages/prefs/prefs",
+    "pages/legal/legal",
+    "pages/dest/dest",
+    "pages/result/result",
+    "pages/editor/editor",
+    "pages/model/model",
+    "pages/profile/profile",
+    "pages/shared/shared",
+    "pages/checkin/checkin"
+  ],
+  "window": {
+    "navigationBarTitleText": "行程规划",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f6f3",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#84939b",
+    "selectedColor": "#1b4b63",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "主页",
+        "iconPath": "assets/tab/tab-home.png",
+        "selectedIconPath": "assets/tab/tab-home-on.png"
+      },
+      {
+        "pagePath": "pages/discover/discover",
+        "text": "发现",
+        "iconPath": "assets/tab/tab-discover.png",
+        "selectedIconPath": "assets/tab/tab-discover-on.png"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "历史行程",
+        "iconPath": "assets/tab/tab-history.png",
+        "selectedIconPath": "assets/tab/tab-history-on.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "assets/tab/tab-mine.png",
+        "selectedIconPath": "assets/tab/tab-mine-on.png"
+      }
+    ]
+  },
+  "requiredPrivateInfos": [
+    "chooseLocation"
+  ],
+  "networkTimeout": {
+    "request": 180000,
+    "connectSocket": 60000,
+    "uploadFile": 60000,
+    "downloadFile": 60000
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

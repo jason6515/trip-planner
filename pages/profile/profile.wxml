@@ -1,0 +1,82 @@
+<view class="page">
+    <view class="head">
+        <text class="h-kicker">账号资料</text>
+        <text class="h-title">编辑我的名片</text>
+        <text class="h-desc">头像、昵称与签名会展示在你公开分享的行程上；不分享时只有自己能看到。</text>
+    </view>
+
+    <view class="body">
+        <view class="card avatar-card">
+            <view class="av-wrap" hover-class="tap-on" hover-stay-time="60" bindtap="onChooseAvatar">
+                <image class="av-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill"></image>
+                <view class="av-initial" wx:else>{{initial}}</view>
+                <view class="av-badge">{{uploading ? '上传中' : '更换'}}</view>
+            </view>
+            <view class="av-main">
+                <text class="av-t">{{nickname || '还没填昵称'}}</text>
+                <text class="av-s">{{mailText}}</text>
+                <text class="av-act" wx:if="{{avatarPath}}" hover-class="tap-on" hover-stay-time="60" catchtap="onRemoveAvatar">移除头像</text>
+            </view>
+        </view>
+        <text class="tip" wx:if="{{loadError}}">云端资料暂时读不到（{{loadError}}），本机仍可先编辑并保存。</text>
+
+        <view class="card form">
+            <view class="ff">
+                <text class="ff-k">昵称</text>
+                <input
+                    class="ff-i"
+                    value="{{nickname}}"
+                    placeholder="给自己起个名字"
+                    placeholder-class="ff-ph"
+                    maxlength="24"
+                    bindinput="onNicknameInput"
+                />
+                <text class="ff-h">留空时显示邮箱昵称；最多 24 个字。</text>
+            </view>
+            <view class="ff">
+                <text class="ff-k">个性签名</text>
+                <textarea
+                    class="ff-a"
+                    value="{{bio}}"
+                    placeholder="一句话介绍自己，例如：慢旅行，爱逛菜市场"
+                    placeholder-class="ff-ph"
+                    maxlength="80"
+                    auto-height="true"
+                    bindinput="onBioInput"
+                ></textarea>
+                <text class="ff-h">最多 80 字，会显示在分享卡片的作者信息里。</text>
+            </view>
+        </view>
+
+        <view class="btn-primary save {{saving ? 'is-busy' : ''}}" hover-class="btn-press" hover-stay-time="60" bindtap="onSave">{{saving ? '保存中…' : '保存资料'}}</view>
+
+        <view class="card note">
+            <text class="nt-t">资料怎么用</text>
+            <text class="nt-p">资料保存在云端并按账号隔离，换手机登录后仍在。头像文件存放在应用云存储的共享目录，只有公开分享的行程才会把它展示给别人。</text>
+            <text class="nt-p">不公开分享时，别人看不到你的昵称、头像与签名。</text>
+        </view>
+        <view class="safe-bottom"></view>
+    </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{sheet}}" catchtap="closeSheet">
+    <view class="sheet-panel" catchtap="noop">
+        <view class="sheet-grab"></view>
+        <text class="sheet-kicker" wx:if="{{sheet.kicker}}">{{sheet.kicker}}</text>
+        <text class="sheet-title">{{sheet.title}}</text>
+        <text class="sheet-lead" wx:if="{{sheet.lead}}">{{sheet.lead}}</text>
+        <view class="sheet-list" wx:if="{{sheet.items.length}}">
+            <view class="sheet-item" wx:for="{{sheet.items}}" wx:key="t">
+                <view class="si-i">{{index + 1}}</view>
+                <view class="si-main">
+                    <text class="si-t">{{item.t}}</text>
+                    <text class="si-d" wx:if="{{item.d}}">{{item.d}}</text>
+                </view>
+            </view>
+        </view>
+        <view class="sheet-actions">
+            <view class="sheet-btn" wx:if="{{sheet.cancelText}}" hover-class="tap-on" hover-stay-time="60" bindtap="closeSheet">{{sheet.cancelText}}</view>
+            <view class="sheet-btn is-primary {{sheet.tone === 'warn' ? 'is-warn' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onSheetConfirm">{{sheet.confirmText}}</view>
+        </view>
+    </view>
+</view>

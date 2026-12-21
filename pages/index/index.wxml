@@ -1,0 +1,272 @@
+<view class="page">
+    <view class="hero">
+        <view class="eyebrow"><view class="dot"></view><text>行程规划</text></view>
+        <view class="hero-title">
+            <text class="line">告诉我怎么走</text>
+            <text class="line grad">把每一天排好</text>
+        </view>
+        <text class="hero-desc">填几项关键信息，系统会给出逐日路线、打卡点位、交通衔接与人均预算，并把它们标注在地图上。</text>
+    </view>
+
+    <view class="inspired">
+        <view class="ins-head">
+            <text class="ins-t">不知道去哪？先看看这些</text>
+            <view class="ins-more" hover-class="tap-on" hover-stay-time="60" bindtap="goDiscover">
+                <text>全部 {{spotTotal}} 个</text>
+                <text class="ins-arrow">›</text>
+            </view>
+        </view>
+        <view class="ins-grid">
+            <view
+                class="ins-card cover-{{item.theme}}"
+                wx:for="{{inspire}}"
+                wx:key="id"
+                data-id="{{item.id}}"
+                hover-class="tap-on"
+                hover-stay-time="60"
+                bindtap="openSpot"
+            >
+                <text class="ins-emoji">{{item.emoji}}</text>
+                <text class="ins-name">{{item.name}}</text>
+                <text class="ins-meta">{{item.days}} 天 · {{item.budgetText}}</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="recent" wx:if="{{recent}}" hover-class="mine-press" hover-stay-time="60" bindtap="goRecent">
+        <view class="rc-ico">↺</view>
+        <view class="rc-main">
+            <text class="rc-k">继续上一份行程</text>
+            <text class="rc-t">{{recent.title}}</text>
+        </view>
+        <text class="rc-meta">{{recent.days}} 天</text>
+        <text class="rc-arrow">›</text>
+    </view>
+
+    <view class="card form">
+        <view class="group">
+            <view class="section-label">去哪儿</view>
+            <view class="field">
+                <view class="field-head">
+                    <text class="field-label">目的地</text>
+                    <text class="field-note">必填</text>
+                </view>
+                <input
+                    class="input {{focusKey === 'destination' ? 'is-focus' : ''}}"
+                    value="{{destination}}"
+                    placeholder="例如：新疆、成都、大理、泉州"
+                    placeholder-class="input-ph"
+                    maxlength="20"
+                    data-key="destination"
+                    bindinput="onDestinationInput"
+                    bindfocus="onFieldFocus"
+                    bindblur="onFieldBlur"
+                />
+            </view>
+
+            <view class="row">
+                <view class="field field-half">
+                    <text class="field-label">出发地</text>
+                    <input
+                        class="input {{focusKey === 'origin' ? 'is-focus' : ''}}"
+                        value="{{origin}}"
+                        placeholder="城市"
+                        placeholder-class="input-ph"
+                        maxlength="20"
+                        data-key="origin"
+                        bindinput="onOriginInput"
+                        bindfocus="onFieldFocus"
+                        bindblur="onFieldBlur"
+                    />
+                </view>
+                <view class="field field-half">
+                    <text class="field-label">出发日期</text>
+                    <view class="input picker-value is-pick" hover-class="tap-on" hover-stay-time="60" data-field="startDate" bindtap="onOpenDatePicker">
+                        <text class="pv-text">{{startDate}}</text>
+                        <text class="pv-edit">修改 ›</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <view class="divider"></view>
+
+        <view class="group">
+            <view class="section-label">怎么安排</view>
+            <view class="row">
+                <view class="field field-half">
+                    <text class="field-label">天数</text>
+                    <view class="num-field">
+                        <input
+                            class="num-input"
+                            type="number"
+                            value="{{daysText}}"
+                            maxlength="3"
+                            placeholder="例如 5"
+                            placeholder-class="num-ph"
+                            data-key="days"
+                            bindinput="onNumberInput"
+                            bindblur="onNumberBlur"
+                        />
+                        <text class="num-unit">天</text>
+                    </view>
+                </view>
+                <view class="field field-half">
+                    <text class="field-label">出行人数</text>
+                    <view class="num-field">
+                        <input
+                            class="num-input"
+                            type="number"
+                            value="{{peopleText}}"
+                            maxlength="3"
+                            placeholder="例如 2"
+                            placeholder-class="num-ph"
+                            data-key="people"
+                            bindinput="onNumberInput"
+                            bindblur="onNumberBlur"
+                        />
+                        <text class="num-unit">人</text>
+                    </view>
+                </view>
+            </view>
+
+            <view class="field">
+                <text class="field-label">主要交通方式</text>
+                <view class="chips">
+                    <view
+                        class="chip {{transport === item ? 'is-on' : ''}}"
+                        wx:for="{{transports}}"
+                        wx:key="*this"
+                        hover-class="chip-press"
+                        hover-stay-time="60"
+                        data-value="{{item}}"
+                        bindtap="onTransportTap"
+                    >{{item}}</view>
+                </view>
+            </view>
+
+            <view class="field">
+                <text class="field-label">预算档位</text>
+                <view class="chips">
+                    <view
+                        class="chip {{budgetLevel === item ? 'is-on' : ''}}"
+                        wx:for="{{budgets}}"
+                        wx:key="*this"
+                        hover-class="chip-press"
+                        hover-stay-time="60"
+                        data-value="{{item}}"
+                        bindtap="onBudgetTap"
+                    >{{item}}</view>
+                </view>
+            </view>
+        </view>
+
+        <view class="divider"></view>
+
+        <view class="group">
+            <view class="section-label">想要什么</view>
+            <view class="field">
+                <view class="field-head">
+                    <text class="field-label">偏好（可多选）</text>
+                    <text class="field-note">已选 {{tags.length}} / 4</text>
+                </view>
+                <view class="chips">
+                    <view
+                        class="chip chip-soft {{item.on ? 'is-on' : ''}}"
+                        wx:for="{{tagOptions}}"
+                        wx:key="name"
+                        hover-class="chip-press"
+                        hover-stay-time="60"
+                        data-value="{{item.name}}"
+                        bindtap="onTagTap"
+                    >
+                        <text class="chip-tick" wx:if="{{item.on}}">✓</text>
+                        <text>{{item.name}}</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <view class="submit">
+            <view class="btn-primary {{preparing ? 'is-busy' : ''}}" hover-class="btn-press" hover-stay-time="60" bindtap="onGenerate">{{preparing ? '检查额度中…' : '生成我的行程'}}</view>
+            <text class="submit-hint">生成约需 30-90 秒，请保持小程序在前台</text>
+            <view class="quota-line {{quota.low && !ownModel ? 'is-low' : ''}}">
+                <view class="ql-row">
+                    <view class="ql-dot"></view>
+                    <text class="ql-main" wx:if="{{ownModel}}">自有模型 API · 不占用每日次数</text>
+                    <text class="ql-main" wx:elif="{{quota.coolingText > 0}}">冷却中，{{quota.coolingText}} 秒后可再生成</text>
+                    <text class="ql-main" wx:elif="{{quota.remain > 0}}">本账号今日还可生成 {{quota.remain}} / {{quota.limit}} 次</text>
+                    <text class="ql-main" wx:else>本账号今日次数已用完</text>
+                </view>
+                <text class="ql-sub" wx:if="{{ownModel}}">费用由你的密钥承担，行程模板仍由应用提供</text>
+                <text class="ql-sub" wx:else>相同需求 12 小时内直接复用，不扣次数</text>
+            </view>
+            <view class="alt-entry" hover-class="tap-on" hover-stay-time="60" bindtap="goEditor">
+                <text class="ae-k">不想等了？</text>
+                <text class="ae-v">自己按天拼一条 ›</text>
+            </view>
+        </view>
+    </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{sheet}}" bindtap="onSheetMask">
+    <view class="sheet-panel" catchtap="noop">
+        <view class="sheet-grab"></view>
+        <text class="sheet-kicker" wx:if="{{sheet.kicker}}">{{sheet.kicker}}</text>
+        <text class="sheet-title">{{sheet.title}}</text>
+        <text class="sheet-lead" wx:if="{{sheet.lead}}">{{sheet.lead}}</text>
+        <view class="sheet-list" wx:if="{{sheet.items.length}}">
+            <view class="sheet-item" wx:for="{{sheet.items}}" wx:key="t">
+                <view class="si-i">{{index + 1}}</view>
+                <view class="si-main">
+                    <text class="si-t">{{item.t}}</text>
+                    <text class="si-d" wx:if="{{item.d}}">{{item.d}}</text>
+                </view>
+            </view>
+        </view>
+        <view class="sheet-actions">
+            <view class="sheet-btn" wx:if="{{sheet.cancelText}}" hover-class="tap-on" hover-stay-time="60" bindtap="closeSheet">{{sheet.cancelText}}</view>
+            <view class="sheet-btn is-primary {{sheet.tone === 'warn' ? 'is-warn' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onSheetConfirm">{{sheet.confirmText}}</view>
+        </view>
+    </view>
+</view>
+
+<view class="mask" wx:if="{{generating}}" catchtap="noop">
+    <view class="gen-card">
+        <view class="spinner"></view>
+        <text class="gen-title">正在为你规划</text>
+        <text class="gen-tip">{{tip}}</text>
+        <view class="gen-bar"><view class="gen-bar-in"></view></view>
+        <text class="gen-meta">已生成 {{chars}} 字</text>
+        <view class="gen-stop" wx:if="{{canStop}}" hover-class="btn-press" hover-stay-time="60" catchtap="onStop">停止生成</view>
+        <text class="gen-note" wx:else>生成中途关闭会浪费额度，请稍等</text>
+    </view>
+</view>
+
+<!-- 出发日期选择：纯页面弹层，点日期立即生效 -->
+<view class="pick-mask" wx:if="{{picker.open}}" bindtap="onPickClose">
+    <view class="pick-panel" catchtap="noop">
+        <view class="pick-head">
+            <text class="pick-title">{{picker.title}}</text>
+            <text class="pick-x" catchtap="onPickClose">×</text>
+        </view>
+        <view class="pick-quick">
+            <view class="pq-i" wx:for="{{picker.shortcuts}}" wx:key="iso" hover-class="tap-on" hover-stay-time="60" data-iso="{{item.iso}}" bindtap="onPickShortcut">{{item.label}}</view>
+        </view>
+        <view class="pick-month">
+            <view class="pm-b" hover-class="tap-on" hover-stay-time="60" data-delta="-1" bindtap="onPickMonth">‹</view>
+            <text class="pm-t">{{picker.monthLabel}}</text>
+            <view class="pm-b" hover-class="tap-on" hover-stay-time="60" data-delta="1" bindtap="onPickMonth">›</view>
+        </view>
+        <view class="pick-week">
+            <text class="pw" wx:for="{{picker.weekdays}}" wx:key="*this">{{item}}</text>
+        </view>
+        <view class="pick-grid">
+            <view class="{{item.cls}}" wx:for="{{picker.cells}}" wx:key="key" hover-class="tap-on" hover-stay-time="60" data-iso="{{item.iso}}" bindtap="onPickDay">{{item.day}}</view>
+        </view>
+        <view class="pick-foot">
+            <text class="pick-cur">已选 {{picker.selectedText}} · 点日期即可修改</text>
+            <view class="pick-ok" hover-class="tap-on" hover-stay-time="60" bindtap="onPickConfirm">用这一天</view>
+        </view>
+    </view>
+</view>

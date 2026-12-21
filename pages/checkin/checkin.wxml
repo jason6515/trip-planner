@@ -1,0 +1,109 @@
+<view class="page">
+    <view class="head">
+        <text class="h-kicker">DAY {{dayIndex + 1}} · 第 {{poiIndex + 1}} 站</text>
+        <text class="h-title">{{poiName}}</text>
+        <text class="h-desc">玩过之后，把真实情况记下来。行程公开分享时，这些照片与提醒会一起展示给其他人。</text>
+    </view>
+
+    <view class="body">
+        <view class="card sec">
+            <text class="sec-t">这一站值不值得去</text>
+            <view class="stars">
+                <view
+                    class="star {{item.on ? 'on' : ''}}"
+                    wx:for="{{ratingRows}}"
+                    wx:key="v"
+                    data-v="{{item.v}}"
+                    hover-class="tap-on"
+                    hover-stay-time="60"
+                    bindtap="onRateTap"
+                >★</view>
+                <text class="star-text">{{rating ? rating + ' 星' : '还没评分'}}</text>
+            </view>
+        </view>
+
+        <view class="card sec">
+            <text class="sec-t">现场照片 / 视频</text>
+            <view class="media-grid">
+                <view class="md" wx:for="{{media}}" wx:key="path" data-index="{{index}}" hover-class="tap-on" hover-stay-time="60" bindtap="onMediaTap">
+                    <image class="md-img" wx:if="{{item.type !== 'video'}}" src="{{item.url}}" mode="aspectFill"></image>
+                    <view class="md-video" wx:else>
+                        <text class="md-play">▶</text>
+                        <text class="md-vt">视频</text>
+                    </view>
+                    <view class="md-x" data-index="{{index}}" catchtap="onRemoveMedia">×</view>
+                </view>
+                <view class="md md-add" wx:if="{{media.length < 6}}" hover-class="tap-on" hover-stay-time="60" bindtap="onAddMedia">
+                    <text class="md-plus">＋</text>
+                    <text class="md-at">{{uploading ? '上传中…' : '添加'}}</text>
+                </view>
+            </view>
+            <text class="sec-h">最多 6 个，支持照片与 30 秒内的视频；上传后别人打开分享也能看到。</text>
+        </view>
+
+        <view class="card sec">
+            <view class="ff">
+                <text class="sec-t">我的评价</text>
+                <textarea
+                    class="ta"
+                    value="{{comment}}"
+                    placeholder="实际体验怎么样？值不值这个时间"
+                    placeholder-class="ta-ph"
+                    maxlength="300"
+                    auto-height="true"
+                    bindinput="onCommentInput"
+                ></textarea>
+            </view>
+            <view class="ff">
+                <text class="sec-t">注意事项</text>
+                <textarea
+                    class="ta"
+                    value="{{notes}}"
+                    placeholder="营业时间、预约、穿着、带什么、交通衔接…"
+                    placeholder-class="ta-ph"
+                    maxlength="200"
+                    auto-height="true"
+                    bindinput="onNotesInput"
+                ></textarea>
+            </view>
+            <view class="ff ff-last">
+                <text class="sec-t">避坑提醒</text>
+                <textarea
+                    class="ta"
+                    value="{{pitfalls}}"
+                    placeholder="排队、宰客、拍照机位、别在哪个时段去…"
+                    placeholder-class="ta-ph"
+                    maxlength="200"
+                    auto-height="true"
+                    bindinput="onPitfallsInput"
+                ></textarea>
+            </view>
+        </view>
+
+        <view class="btn-primary save {{saving ? 'is-busy' : ''}}" hover-class="btn-press" hover-stay-time="60" bindtap="onSave">{{saving ? '保存中…' : '保存打卡'}}</view>
+        <view class="del" wx:if="{{checkinId}}" hover-class="tap-on" hover-stay-time="60" bindtap="onDelete">删除这条打卡</view>
+        <view class="safe-bottom"></view>
+    </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{sheet}}" catchtap="closeSheet">
+    <view class="sheet-panel" catchtap="noop">
+        <view class="sheet-grab"></view>
+        <text class="sheet-kicker" wx:if="{{sheet.kicker}}">{{sheet.kicker}}</text>
+        <text class="sheet-title">{{sheet.title}}</text>
+        <text class="sheet-lead" wx:if="{{sheet.lead}}">{{sheet.lead}}</text>
+        <view class="sheet-list" wx:if="{{sheet.items.length}}">
+            <view class="sheet-item" wx:for="{{sheet.items}}" wx:key="t">
+                <view class="si-i">{{index + 1}}</view>
+                <view class="si-main">
+                    <text class="si-t">{{item.t}}</text>
+                    <text class="si-d" wx:if="{{item.d}}">{{item.d}}</text>
+                </view>
+            </view>
+        </view>
+        <view class="sheet-actions">
+            <view class="sheet-btn" wx:if="{{sheet.cancelText}}" hover-class="tap-on" hover-stay-time="60" bindtap="closeSheet">{{sheet.cancelText}}</view>
+            <view class="sheet-btn is-primary {{sheet.tone === 'warn' ? 'is-warn' : ''}}" hover-class="tap-on" hover-stay-time="60" bindtap="onSheetConfirm">{{sheet.confirmText}}</view>
+        </view>
+    </view>
+</view>
