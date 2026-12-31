@@ -59,5 +59,24 @@ elif [ -n "$(git status --porcelain)" ]; then
 fi
 
 echo "推送 $BRANCH 到 GitHub 与 Gitee ..."
-GIT_TERMINAL_PROMPT=0 git push all "$BRANCH"
+FAILED=""
+for remote in origin gitee; do
+    ok=0
+    for attempt in 1 2 3; do
+        if GIT_TERMINAL_PROMPT=0 git push "$remote" "$BRANCH"; then
+            ok=1
+            break
+        fi
+        echo "$remote 推送失败（第 $attempt 次），稍后重试..." >&2
+        sleep 2
+    done
+    if [ "$ok" -eq 0 ]; then
+        FAILED="$FAILED $remote"
+    fi
+done
+
+if [ -n "$FAILED" ]; then
+    echo "以下远程推送失败：$FAILED，网络恢复后再运行一次本脚本即可。" >&2
+    exit 1
+fi
 echo "完成：GitHub 与 Gitee 已同步。"
